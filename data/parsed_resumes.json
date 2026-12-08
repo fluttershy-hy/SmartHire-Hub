@@ -1,0 +1,59 @@
+[
+  {
+    "id": "RES-578d98003666576a",
+    "file_name": "resume.txt",
+    "file_type": "txt",
+    "parse_status": "parsed",
+    "parse_message": "文本简历解析完成。",
+    "raw_text_preview": "姓名：候选人A\n学历：本科\n专业：软件工程\n学校：测试大学\n技能栈：Python、SQL、LangGraph、RAG\n项目经历：Agent知识库项目\n实习经历：AI应用实习经历\n求职意向：AI应用实习生\n电话：13800138000",
+    "name": "候选人A",
+    "education": "本科",
+    "major": "软件工程",
+    "school": "测试大学",
+    "skills": [
+      "Python",
+      "SQL",
+      "LangGraph",
+      "RAG"
+    ],
+    "projects": [
+      "Agent知识库项目"
+    ],
+    "internships": [
+      "AI应用实习经历"
+    ],
+    "certificates": [],
+    "competitions": [],
+    "target_position": "AI 应用实习生",
+    "contact": {
+      "phone": "13800138000",
+      "email": ""
+    },
+    "parsed_at": "2026-07-09 17:05:06"
+  },
+  {
+    "id": "RES-ee19012bb0d658f8",
+    "file_name": "resume_b.txt",
+    "file_type": "txt",
+    "parse_status": "parsed",
+    "parse_message": "文本简历解析完成。",
+    "raw_text_preview": "姓名：候选人B\n学历：本科\n专业：市场营销\n学校：测试学院\n项目经历：校园活动策划\n求职意向：AI应用实习生",
+    "name": "候选人B",
+    "education": "本科",
+    "major": "市场营销",
+    "school": "测试学院",
+    "skills": [],
+    "projects": [
+      "校园活动策划"
+    ],
+    "internships": [],
+    "certificates": [],
+    "competitions": [],
+    "target_position": "AI 应用实习生",
+    "contact": {
+      "phone": "",
+      "email": ""
+    },
+    "parsed_at": "2026-07-09 17:05:06"
+  }
+]

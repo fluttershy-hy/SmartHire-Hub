@@ -1,0 +1,719 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "d709131d-8bbb-4a62-9b00-9ae024a50085"
+      },
+      "properties": {
+        "codexSecuritySchemaVersion": "1.0",
+        "codexSecurityTargetKind": "git_worktree"
+      },
+      "results": [
+        {
+          "level": "note",
+          "locations": [
+            {
+              "message": {
+                "text": "source"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/frontend/chat_app.py"
+                },
+                "region": {
+                  "endLine": 92,
+                  "startLine": 92
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The leave-application path creates a `pending_approval` request using `state.user_id`, which originates from the Streamlit sidebar. Required-slot validation checks dates and days, but no control binds the request subject to an authenticated employee."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:9c7dbe7c18afebf06adb85fc8ba80d07977820cd2a59419b1b4c2adecaf2c15f",
+            "primaryLocationLineHash": "448c4e8457d6ad0c:1"
+          },
+          "properties": {
+            "category": "Authorization bypass / IDOR",
+            "confidence": "high",
+            "findingId": "csf_5df3898d1e1d98bdcaff61c7",
+            "occurrenceId": "occ_668a6e217335ff3e4dea0f34",
+            "severity": "low"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "state_binding"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/workflow.py"
+                },
+                "region": {
+                  "endLine": 185,
+                  "startLine": 174
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "router"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tool_router.py"
+                },
+                "region": {
+                  "endLine": 109,
+                  "startLine": 108
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tools.py"
+                },
+                "region": {
+                  "endLine": 109,
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "ruleId": "authz.client-supplied-identity",
+          "ruleIndex": 0
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 86,
+                  "startLine": 86
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The build jobs correctly use `docker login --password-stdin`, but the deployment jobs pass `CI_REGISTRY_PASSWORD` as `docker login -p` inside the remote SSH command. That exposes the registry secret in remote process arguments and potentially shell history, audit, or process-monitoring telemetry on the deployment host."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:7ca7464251ee9e56ed45409b7b424889428f8dacc1917ce080d39151aa766d51",
+            "primaryLocationLineHash": "56c6cbf4c119ee98:1"
+          },
+          "properties": {
+            "category": "Secret exposure in process arguments",
+            "confidence": "high",
+            "findingId": "csf_03ac71f417eefe8847a357b0",
+            "occurrenceId": "occ_96f3c6e09b9e7220b9e7c841",
+            "severity": "low"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ci_docker/.gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 70,
+                  "startLine": 70
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "safe_comparison"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 59,
+                  "startLine": 59
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "safe_comparison"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ci_docker/.gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 43,
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "ruleId": "secret.exposed-process-argument",
+          "ruleIndex": 4
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/3_Workflows.py"
+                },
+                "region": {
+                  "endLine": 51,
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Several Streamlit pages render global leave, expense, approval, and candidate datasets directly from shared mock data. The pages do not filter by authenticated user, role, department, or manager relationship before rendering tables."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:cb4410c161b24e19b8d784b1e132e852fe0b87d4521dcac20d35d1dcaad5dc88",
+            "primaryLocationLineHash": "a250684790ce7186:1"
+          },
+          "properties": {
+            "category": "Missing authorization / data exposure",
+            "confidence": "high",
+            "findingId": "csf_68049ec86f74afd37a668200",
+            "occurrenceId": "occ_bda3dbceaba1075c61a8ee99",
+            "severity": "low"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/3_Workflows.py"
+                },
+                "region": {
+                  "endLine": 72,
+                  "startLine": 67
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/4_File_Upload.py"
+                },
+                "region": {
+                  "endLine": 78,
+                  "startLine": 77
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/5_Dashboard.py"
+                },
+                "region": {
+                  "endLine": 46,
+                  "startLine": 45
+                }
+              }
+            },
+            {
+              "id": 4,
+              "message": {
+                "text": "data_source"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/src/mock_data.py"
+                },
+                "region": {
+                  "endLine": 18,
+                  "startLine": 13
+                }
+              }
+            },
+            {
+              "id": 5,
+              "message": {
+                "text": "data_source"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/src/mock_data.py"
+                },
+                "region": {
+                  "endLine": 45,
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "ruleId": "data-exposure.frontend-unfiltered-hr-pages",
+          "ruleIndex": 2
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "message": {
+                "text": "source"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/frontend/chat_app.py"
+                },
+                "region": {
+                  "endLine": 92,
+                  "startLine": 92
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The leave-balance path uses the caller-controlled `user_id` from Streamlit state as the lookup key for `MOCK_LEAVE_BALANCE`. There is no object-level check that the requested balance belongs to the authenticated employee or an allowed subordinate."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:913c27a36936d25efcbcdb4c25bdbb4f7b96d3463af520e0b7bd67163e140c88",
+            "primaryLocationLineHash": "448c4e8457d6ad0c:1"
+          },
+          "properties": {
+            "category": "Authorization bypass / IDOR",
+            "confidence": "high",
+            "findingId": "csf_4d48e871feaa87c312d239de",
+            "occurrenceId": "occ_c4045b5f1b880782432ecf49",
+            "severity": "low"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "state_binding"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/workflow.py"
+                },
+                "region": {
+                  "endLine": 185,
+                  "startLine": 174
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "router"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tool_router.py"
+                },
+                "region": {
+                  "endLine": 107,
+                  "startLine": 106
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tools.py"
+                },
+                "region": {
+                  "endLine": 95,
+                  "startLine": 93
+                }
+              }
+            }
+          ],
+          "ruleId": "authz.client-supplied-identity",
+          "ruleIndex": 0
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 90,
+                  "startLine": 85
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The deploy jobs build a double-quoted `ssh` command and interpolate registry, image, and deployment variables inside the remote shell script without argv-level quoting. If an attacker can influence one of those variables in a protected deployment context, shell metacharacters can execute on the deployment host as `DEPLOY_USER`."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:18bc9b29b20c8b545a336e1a58c776ee341ca64d470998224e42572788d7fd2a",
+            "primaryLocationLineHash": "2b62bc2a8563f641:1"
+          },
+          "properties": {
+            "category": "CI/CD command injection",
+            "confidence": "medium",
+            "findingId": "csf_516652548143fee11ade7926",
+            "occurrenceId": "occ_c4863111e97d6589a96a38b7",
+            "severity": "medium"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ci_docker/.gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 74,
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "ruleId": "ci.remote-shell-injection",
+          "ruleIndex": 1
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "message": {
+                "text": "root_control"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/workflow.py"
+                },
+                "region": {
+                  "endLine": 37,
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The Streamlit chat UI lets the caller choose `user_role` and `user_id`; `run_agent()` stores those values as trusted state and salary authorization compares them directly to `target_user_id`. A caller can spoof `manager` or `admin` and receive salary fields for another employee."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:1faa35e8f5953c0018eb77caad03e7bc210b9e3c06cdcae5191f8869b26362eb",
+            "primaryLocationLineHash": "42b74210f671d8eb:1"
+          },
+          "properties": {
+            "category": "Authorization bypass / IDOR",
+            "confidence": "high",
+            "findingId": "csf_00ebb7a1471833cc9cf028a4",
+            "occurrenceId": "occ_d7276b6eb69bafd3bd429e67",
+            "severity": "medium"
+          },
+          "relatedLocations": [
+            {
+              "id": 0,
+              "message": {
+                "text": "source"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/frontend/chat_app.py"
+                },
+                "region": {
+                  "endLine": 92,
+                  "startLine": 91
+                }
+              }
+            },
+            {
+              "id": 1,
+              "message": {
+                "text": "state_binding"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/workflow.py"
+                },
+                "region": {
+                  "endLine": 185,
+                  "startLine": 174
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "router"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tool_router.py"
+                },
+                "region": {
+                  "endLine": 118,
+                  "startLine": 112
+                }
+              }
+            },
+            {
+              "id": 4,
+              "message": {
+                "text": "root_control"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tools.py"
+                },
+                "region": {
+                  "endLine": 218,
+                  "startLine": 206
+                }
+              }
+            },
+            {
+              "id": 5,
+              "message": {
+                "text": "sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agent_workflow/backend/agent/tools.py"
+                },
+                "region": {
+                  "endLine": 155,
+                  "startLine": 127
+                }
+              }
+            }
+          ],
+          "ruleId": "authz.client-supplied-identity",
+          "ruleIndex": 0
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "message": {
+                "text": "binding"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "endLine": 19,
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "The Docker and GitLab deploy paths bind Streamlit to `0.0.0.0`, publish host port `8501`, and advertise `http://$DEPLOY_HOST:8501` as the production URL. The app itself relies on demo role switching and session state rather than a server-enforced authentication boundary."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:530843399edf294f41393db7759310c0b14b1c5cd469153a8c48f8b16f282af2",
+            "primaryLocationLineHash": "dc6a75c050030b39:1"
+          },
+          "properties": {
+            "category": "Missing authentication / public exposure",
+            "confidence": "high",
+            "findingId": "csf_7777b9e8271e64aa519f2002",
+            "occurrenceId": "occ_eabf40c282426d4400964d8e",
+            "severity": "medium"
+          },
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "network_exposure"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docker-compose.yml"
+                },
+                "region": {
+                  "endLine": 11,
+                  "startLine": 10
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "deployment"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".gitlab-ci.yml"
+                },
+                "region": {
+                  "endLine": 94,
+                  "startLine": 90
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "client_role_switch"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/1_Login.py"
+                },
+                "region": {
+                  "endLine": 48,
+                  "startLine": 46
+                }
+              }
+            },
+            {
+              "id": 4,
+              "message": {
+                "text": "client_role_switch"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/pages/1_Login.py"
+                },
+                "region": {
+                  "endLine": 83,
+                  "startLine": 70
+                }
+              }
+            },
+            {
+              "id": 5,
+              "message": {
+                "text": "client_role_switch"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/src/state.py"
+                },
+                "region": {
+                  "endLine": 38,
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "ruleId": "deployment.unauthenticated-streamlit",
+          "ruleIndex": 3
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Codex Security",
+          "rules": [
+            {
+              "id": "authz.client-supplied-identity",
+              "name": "authz.client-supplied-identity",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "authz.client-supplied-identity"
+              }
+            },
+            {
+              "id": "ci.remote-shell-injection",
+              "name": "ci.remote-shell-injection",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "ci.remote-shell-injection"
+              }
+            },
+            {
+              "id": "data-exposure.frontend-unfiltered-hr-pages",
+              "name": "data-exposure.frontend-unfiltered-hr-pages",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "data-exposure.frontend-unfiltered-hr-pages"
+              }
+            },
+            {
+              "id": "deployment.unauthenticated-streamlit",
+              "name": "deployment.unauthenticated-streamlit",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "deployment.unauthenticated-streamlit"
+              }
+            },
+            {
+              "id": "secret.exposed-process-argument",
+              "name": "secret.exposed-process-argument",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "secret.exposed-process-argument"
+              }
+            }
+          ],
+          "version": "2f1a8948"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

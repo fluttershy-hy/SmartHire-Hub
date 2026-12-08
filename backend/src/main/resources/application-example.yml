@@ -1,0 +1,29 @@
+server:
+  port: 8081
+  address: 0.0.0.0
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/hr_agent?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 请改成你自己的MySQL密码
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+resume-agent:
+  parse-url: http://localhost:8000/agent/resume/parse
+  explain-url: http://localhost:8000/agent/resume/explain
+
+# Optional: route uncertain recruitment requests through the Agent's LLM intent
+# classifier. The backend retains permission, slot and database-write checks.
+recruitment-agent:
+  intent-classifier-url: http://localhost:8000/agent/intent/classify
+
+policy-agent:
+  query-url: http://localhost:8000/agent/policy/query

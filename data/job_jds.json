@@ -1,0 +1,78 @@
+[
+  {
+    "id": "JD-AI-INTERN",
+    "job_name": "AI 应用实习生",
+    "responsibilities": "参与企业知识库、RAG 问答、Agent 工作流和内部自动化工具建设。",
+    "required_skills": [
+      "Python",
+      "SQL",
+      "LangGraph",
+      "RAG"
+    ],
+    "bonus_items": [
+      "有大模型 API 接入经验",
+      "做过知识库或检索增强项目"
+    ],
+    "education_requirement": "本科及以上",
+    "experience_requirement": "有项目或实习经历优先",
+    "headcount": 2,
+    "location": "上海/远程",
+    "salary_range": "150-250/天",
+    "status": "招聘中",
+    "created_at": "2026-07-11 14:44:16",
+    "updated_at": "2026-07-11 14:44:16"
+  },
+  {
+    "id": "JD-JAVA-INTERN",
+    "job_name": "Java 后端实习生",
+    "responsibilities": "参与后端接口、业务流程、数据库表设计和系统联调。",
+    "required_skills": [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "SQL"
+    ],
+    "bonus_items": [
+      "了解 Redis",
+      "有接口开发或权限系统经验"
+    ],
+    "education_requirement": "本科及以上",
+    "experience_requirement": "不限，需有后端项目经历",
+    "headcount": 3,
+    "location": "杭州",
+    "salary_range": "120-220/天",
+    "status": "招聘中",
+    "created_at": "2026-07-11 14:44:16",
+    "updated_at": "2026-07-11 14:44:16"
+  },
+  {
+    "id": "JD-20260711144416",
+    "job_name": "前端实习生",
+    "responsibilities": "",
+    "required_skills": [],
+    "bonus_items": [],
+    "education_requirement": "不限",
+    "experience_requirement": "不限",
+    "headcount": 2,
+    "location": "上海",
+    "salary_range": "面议",
+    "status": "招聘中",
+    "created_at": "2026-07-11 14:44:16",
+    "updated_at": "2026-07-11 14:44:16"
+  },
+  {
+    "id": "JD-20260714105903",
+    "job_name": "薯条食用员",
+    "responsibilities": "",
+    "required_skills": [],
+    "bonus_items": [],
+    "education_requirement": "不限",
+    "experience_requirement": "不限",
+    "headcount": 1,
+    "location": "上海",
+    "salary_range": "面议",
+    "status": "招聘中",
+    "created_at": "2026-07-14 10:59:03",
+    "updated_at": "2026-07-14 10:59:03"
+  }
+]

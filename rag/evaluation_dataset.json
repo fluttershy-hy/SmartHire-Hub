@@ -1,0 +1,38 @@
+[
+  {
+    "id": "annual-leave-five-years",
+    "question": "工作满五年，有多少天年假？",
+    "reference": "累计工作满3年不足10年，每年可享受8天带薪年假，因此工作满5年可享受8天年假。",
+    "expectedSources": ["annual_leave_policy"]
+  },
+  {
+    "id": "annual-leave-two-years",
+    "question": "工作满两年，有多少天年假？",
+    "reference": "累计工作满1年不足3年，每年可享受5天带薪年假，因此工作满2年可享受5天年假。",
+    "expectedSources": ["annual_leave_policy"]
+  },
+  {
+    "id": "leave-types",
+    "question": "公司有哪些请假类型？",
+    "reference": "公司请假类型包括年假、病假、事假、婚假、丧假、生育假和调休。",
+    "expectedSources": ["attendance_process", "annual_leave_policy"]
+  },
+  {
+    "id": "sick-leave-proof",
+    "question": "病假需要提交什么证明？",
+    "reference": "员工请病假必须提供南京市三级甲等及以上医院出具的病假证明。",
+    "expectedSources": ["attendance_process"]
+  },
+  {
+    "id": "salary-components",
+    "question": "工资由哪些部分组成？",
+    "reference": "员工薪资主要由基本工资、绩效工资、津贴补贴、奖金或业务提成、其他应发项目及个人扣款组成。",
+    "expectedSources": ["salary_calc_rule"]
+  },
+  {
+    "id": "candidate-score-dimensions",
+    "question": "候选人面试评分包括哪些维度？",
+    "reference": "候选人评分包括学历或年级、技能匹配度、项目经验、实习经历和关键词覆盖五个维度。",
+    "expectedSources": ["resume_interview_score"]
+  }
+]

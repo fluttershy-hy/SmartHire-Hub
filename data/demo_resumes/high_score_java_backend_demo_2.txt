@@ -1,0 +1,33 @@
+【虚构演示数据，仅用于系统测试和课堂演示】
+
+姓名：陈昱衡
+求职目标：Java 后端工程师
+电话：13800001014
+邮箱：chen.yuheng.demo@example.com
+
+教育经历
+武汉工程大学 计算机科学与技术 本科 2020.09-2024.06
+
+专业技能
+1. 熟练使用 Java、Spring Boot、Spring MVC、MyBatis-Plus、Maven、JUnit 5 和 Mockito。
+2. 熟悉 MySQL、SQL、事务隔离、索引设计、慢查询分析和数据一致性处理。
+3. 熟悉 RESTful API、JWT 鉴权、OpenAPI、统一异常处理、Redis 和 RabbitMQ。
+4. 使用过 Docker、Linux、Git、GitLab CI 和接口自动化测试。
+
+实习经历
+启明云服务有限公司 Java 开发实习生 2023.07-2024.03
+- 参与企业审批系统后端开发，负责申请单状态流转、MySQL 事务和 RESTful API 的参数校验。
+- 通过 Redis 缓存字典与组织数据，减少重复查询；使用 JUnit 5 覆盖重复提交和权限边界场景。
+
+项目经历
+校园招聘协同平台
+- 技术栈：Java、Spring Boot、MyBatis-Plus、MySQL、SQL、Redis、RabbitMQ、Docker。
+- 负责候选人简历接收、岗位匹配、面试日历和通知消息模块，设计 RESTful API 与 OpenAPI 文档。
+- 为候选人评分结果增加幂等控制与事务边界，避免同一份简历重复生成记录。
+- 对候选人筛选接口进行索引优化，将 10 万条演示数据下的查询耗时从 540ms 降至 180ms。
+
+开源实践
+维护 Java 工具库的参数校验与 JSON 序列化模块，提交单元测试和使用示例。
+
+个人总结
+具备 Java 后端实习、数据库优化和业务接口开发经验，重视代码质量、异常边界和可验证交付。

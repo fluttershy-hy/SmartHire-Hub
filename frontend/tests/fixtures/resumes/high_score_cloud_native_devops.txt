@@ -1,0 +1,35 @@
+姓名：陆怀川
+求职目标：云原生 DevOps 工程师
+电话：13800002002
+邮箱：lu.huaichuan@example.com
+
+教育经历
+学校：华中科技大学
+专业：软件工程
+学历：硕士
+时间：2016.09-2019.06
+
+专业技能：Linux、Docker、Kubernetes、GitLab CI、Shell、Helm、Prometheus、Terraform、Python
+
+工作经历
+公司：星桥云平台有限公司
+职位：云原生 DevOps 工程师
+时间：2019.07-至今
+- 负责 Java、Python 和前端服务的开发交付平台、配置数据库、健康检查接口与生产环境稳定性。
+- 使用 Linux、Shell、GitLab CI 和 Docker 建设持续集成流水线，将平均发布时间从 50 分钟缩短到 11 分钟。
+- 使用 Kubernetes 和 Helm 管理 70 余个服务，完成滚动升级、自动扩缩容、配置管理和故障回滚。
+- 使用 Prometheus 建设指标告警，使用 Terraform 管理基础设施，并通过 Python 自动化日常巡检。
+
+项目经历
+智能招聘系统云原生交付平台
+- 技术栈：Linux、Docker、Kubernetes、GitLab CI、Shell、Helm、Prometheus、Terraform、Python。
+- 为 MySQL 数据库、Java 后端、Python Agent 和 Streamlit 前端设计分环境部署及接口健康检查。
+- 在 GitLab CI 中执行代码检查、自动化测试、镜像扫描和部署审批，任一门禁失败即停止发布。
+- 使用 Helm 管理应用版本，使用 Terraform 创建环境资源，使用 Prometheus 监控错误率、延迟和容器资源。
+- 设计蓝绿发布和一键回滚流程，使季度发布失败恢复时间从 35 分钟降低到 6 分钟。
+
+证书：CKA Kubernetes 管理员认证、HashiCorp Terraform Associate
+获奖：2024 年公司持续交付效率提升项目一等奖
+
+个人总结
+具备 7 年 DevOps 和平台工程经验，熟悉云原生交付、可观测性、安全审计和故障复盘，能够保障复杂业务系统稳定发布。

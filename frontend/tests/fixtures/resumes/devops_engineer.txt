@@ -1,0 +1,32 @@
+姓名：宋知行
+求职目标：DevOps 工程师
+电话：13800001007
+邮箱：song.zhixing@example.com
+
+教育经历
+武汉理工大学 网络工程 本科 2017.09-2021.06
+
+专业技能
+1. 熟练使用 Linux、Shell、Python 和 Git，能够编写自动化运维脚本与故障诊断工具。
+2. 熟悉 Docker、Docker Compose、Kubernetes、Helm 和 Nginx，具备容器化部署及滚动升级经验。
+3. 熟悉 GitLab CI、Jenkins 和 Maven，能够设计编译、测试、制品、部署和回滚流水线。
+4. 熟悉 Prometheus、Grafana、Loki 和 Alertmanager，可建设指标、日志和告警体系。
+5. 使用过 Ansible、Terraform、MySQL 备份恢复和 Redis，高度关注密钥管理、最小权限和变更审计。
+
+工作经历
+远帆云计算有限公司 DevOps 工程师 2021.07-至今
+- 负责 Java、Python 和 Streamlit 服务的测试环境及生产环境发布，每月维护 80 余次流水线执行。
+- 将手工部署流程改造为 GitLab CI 与 Helm 发布，平均发布时间由 45 分钟缩短到 12 分钟。
+- 建立 Maven 依赖缓存、Python 镜像分层和前端测试并行任务，使整体流水线耗时降低 38%。
+- 使用 Prometheus 和 Loki 监控接口错误率、JVM、容器资源和业务日志，完善告警分级及值班手册。
+- 参与两次数据库连接池故障复盘，增加发布前健康检查、自动回滚和 MySQL 备份验证步骤。
+
+项目经历
+智能招聘平台持续交付改造
+- 技术栈：GitLab CI、Docker、Kubernetes、Helm、Prometheus、Grafana。
+- 为 MySQL、Java 后端、Agent 和 Streamlit 前端设计分环境部署顺序与健康检查。
+- 在合并请求流水线中执行后端测试、Python 测试、镜像扫描和配置检查，任一门禁失败即停止部署。
+- 设计蓝绿发布和回滚脚本，保留制品版本、变更记录与部署日志，支持快速定位线上问题。
+
+个人总结
+具备 5 年 DevOps 与平台工程经验，能够建设可重复、可观察和可回滚的交付流程，重视自动化测试、安全边界与故障复盘。

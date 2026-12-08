@@ -1,0 +1,8 @@
+# Install in an isolated evaluator environment.  Ragas 0.4 uses a newer
+# LangChain dependency line than the application runtime.
+ragas==0.4.3
+langchain==0.3.27
+langchain-core==0.3.80
+langchain-community==0.3.31
+langchain-openai==0.3.35
+python-dotenv>=1.0.0,<2.0.0

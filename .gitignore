@@ -1,0 +1,37 @@
+backend/target/
+backend/src/main/resources/application.yml
+backend/src/main/resources/application.properties
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode and cache directories
+__pycache__/
+*.py[cod]
+.coverage
+coverage.xml
+htmlcov/
+coverage-rag.xml
+htmlcov-rag/
+
+# Local Chroma vector database files
+rag/chroma_db/
+
+.idea/
+.vscode/
+*.iml
+
+.venv/
+.venv-ragas/
+venv/
+__pycache__/
+*.py[cod]
+
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.venv/
+agent_workflow/.venv/

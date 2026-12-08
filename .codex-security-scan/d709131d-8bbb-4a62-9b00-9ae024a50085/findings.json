@@ -1,0 +1,1127 @@
+{
+  "documentType": "codex-security.findings",
+  "findings": [
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "cross-employee salary disclosure",
+          "sink": "salary slip fields returned by `query_salary_tool()`",
+          "source": "caller-controlled role, user id, and target employee id",
+          "summary": "Streamlit sidebar `user_role`/`user_id` -> `run_agent()` state -> `check_permission()` -> `tool_router.route_tool()` -> `_check_salary_access()` -> `MOCK_SALARY_SLIPS` response."
+        },
+        "evidenceRefs": [
+          "sidebar-identity",
+          "agent-state",
+          "salary-router",
+          "salary-return"
+        ],
+        "reachability": {
+          "attacker": "any user who can access the Streamlit chat workflow",
+          "entrypoint": "agent workflow chat sidebar and prompt",
+          "outcome": "cross-employee salary disclosure",
+          "preconditions": [
+            "The agent workflow is reachable",
+            "The attacker can choose or submit role/user id values"
+          ],
+          "summary": "An interactive user opens the Streamlit chat, selects or submits a privileged role/user id, asks for another employee salary, and receives the salary slip in the agent response."
+        },
+        "summary": "An interactive user opens the Streamlit chat, selects or submits a privileged role/user id, asks for another employee salary, and receives the salary slip in the agent response."
+      },
+      "codeEvidence": [
+        {
+          "code": "        selected_role = st.radio(\"\u8eab\u4efd\", list(ROLE_OPTIONS.keys()), horizontal=True)\n        user_id = st.text_input(\"\u7528\u6237\u7f16\u53f7\", value=\"u001\")",
+          "endLine": 92,
+          "explanation": "The Streamlit sidebar exposes both role and user identifier as caller-controlled input.",
+          "id": "sidebar-identity",
+          "label": "Caller chooses role and user id",
+          "language": "python",
+          "path": "agent_workflow/frontend/chat_app.py",
+          "startLine": 91
+        },
+        {
+          "code": "def run_agent(\n    user_input: str,\n    user_id: str = \"u001\",\n    user_role: str = \"employee\",\n    pending_state: AgentState | None = None,\n    history: list[dict[str, str]] | None = None,\n) -> AgentState:\n    app = build_hr_agent_graph()\n    initial_state: AgentState = {\n        \"user_input\": user_input,\n        \"user_id\": user_id,\n        \"user_role\": user_role,",
+          "endLine": 185,
+          "explanation": "`run_agent()` stores the caller-supplied `user_id` and `user_role` directly in agent state.",
+          "id": "agent-state",
+          "label": "Agent trusts supplied identity",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "startLine": 174
+        },
+        {
+          "code": "def check_permission(state: AgentState) -> AgentState:\n    intent = state.get(\"intent\", \"unknown\")\n    user_role = state.get(\"user_role\", \"employee\")\n    allowed_roles = get_allowed_roles(intent)\n\n    if allowed_roles and user_role not in allowed_roles:\n        if intent == \"salary_query\" and user_role == \"hr\":\n            return {\n                \"auth_passed\": False,\n                \"auth_message\": \"HR \u9ed8\u8ba4\u4e0d\u80fd\u67e5\u770b\u4e2a\u4eba\u5de5\u8d44\u6761\u3002\",\n                \"final_answer\": \"HR \u9ed8\u8ba4\u53ea\u80fd\u67e5\u8be2\u85aa\u8d44\u653f\u7b56\uff0c\u4e0d\u80fd\u67e5\u770b\u5458\u5de5\u4e2a\u4eba\u5de5\u8d44\u6761\u3002\",\n            }\n        return {\n            \"auth_passed\": False,\n            \"auth_message\": \"\u5f53\u524d\u8d26\u53f7\u6ca1\u6709\u8be5\u529f\u80fd\u6743\u9650\u3002\",\n            \"final_answer\": \"\u5f53\u524d\u8d26\u53f7\u6ca1\u6709\u8be5\u529f\u80fd\u6743\u9650\uff0c\u8bf7\u5207\u6362 HR \u6216\u7ba1\u7406\u5458\u89d2\u8272\u540e\u518d\u8bd5\u3002\",\n        }\n\n    return {\"auth_passed\": True, \"auth_message\": \"\u6743\u9650\u6821\u9a8c\u901a\u8fc7\"}",
+          "endLine": 37,
+          "explanation": "The workflow checks only whether the supplied role is allowed for the intent.",
+          "id": "role-check",
+          "label": "Permission check only validates supplied role",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "startLine": 19
+        },
+        {
+          "code": "    elif tool_name == \"query_salary_tool\":\n        result = tool.handler(\n            tool_args.get(\"user_id\", state.get(\"user_id\", \"u001\")),\n            state.get(\"user_role\", \"employee\"),\n            tool_args.get(\"target_user_id\", state.get(\"user_id\", \"u001\")),\n            tool_args.get(\"salary_month\", \"2026-07\"),\n        )",
+          "endLine": 118,
+          "explanation": "The salary tool receives role, caller id, target id, and month from mutable state and slots.",
+          "id": "salary-router",
+          "label": "Router forwards trusted-looking state",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "startLine": 112
+        },
+        {
+          "code": "def _check_salary_access(user_id: str, user_role: str, target_user_id: str) -> dict[str, Any]:\n    if user_role == \"employee\":\n        if user_id == target_user_id:\n            return {\"allowed\": True, \"reason\": \"\u5458\u5de5\u67e5\u8be2\u672c\u4eba\u85aa\u8d44\u3002\"}\n        return {\"allowed\": False, \"reason\": \"\u666e\u901a\u5458\u5de5\u53ea\u80fd\u67e5\u8be2\u81ea\u5df1\u7684\u5de5\u8d44\u6761\u3002\"}\n\n    if user_role == \"manager\":\n        if target_user_id in MOCK_MANAGER_TEAM.get(user_id, set()):\n            return {\"allowed\": True, \"reason\": \"\u4e3b\u7ba1\u67e5\u8be2\u4e0b\u5c5e\u85aa\u8d44\u3002\"}\n        return {\"allowed\": False, \"reason\": \"\u4e3b\u7ba1\u53ea\u80fd\u67e5\u8be2\u6388\u6743\u56e2\u961f\u6210\u5458\u7684\u5de5\u8d44\u6761\u3002\"}\n\n    if user_role == \"admin\":\n        return {\"allowed\": True, \"reason\": \"\u7ba1\u7406\u5458\u67e5\u8be2\u6388\u6743\u85aa\u8d44\u6570\u636e\u3002\"}",
+          "endLine": 218,
+          "explanation": "The salary guard grants manager/admin access based on supplied role and supplied manager id.",
+          "id": "salary-access",
+          "label": "Salary authorization trusts caller fields",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tools.py",
+          "startLine": 206
+        },
+        {
+          "code": "    slip = MOCK_SALARY_SLIPS.get((target_user_id, month))\n    if not slip:\n        return {\n            \"allowed\": True,\n            \"found\": False,\n            \"target_user_id\": target_user_id,\n            \"month\": month,\n            \"message\": \"\u672a\u627e\u5230\u8be5\u6708\u4efd\u5de5\u8d44\u6761\u3002\",\n        }\n\n    deductions = {\n        \"social_security\": slip[\"social_security\"],\n        \"housing_fund\": slip[\"housing_fund\"],\n        \"tax\": slip[\"tax\"],\n    }\n    return {\n        \"allowed\": True,\n        \"found\": True,\n        \"user_id\": user_id,\n        \"target_user_id\": target_user_id,\n        \"month\": month,\n        \"employee_name\": slip[\"employee_name\"],\n        \"department\": slip[\"department\"],\n        \"base_salary\": slip[\"base_salary\"],\n        \"performance_bonus\": slip[\"performance_bonus\"],\n        \"deductions\": deductions,\n        \"total_deductions\": sum(deductions.values()),\n        \"net_salary\": slip[\"net_salary\"],\n    }",
+          "endLine": 155,
+          "explanation": "When access is allowed the tool returns salary, deductions, and net salary for the requested employee.",
+          "id": "salary-return",
+          "label": "Salary sink returns sensitive fields",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tools.py",
+          "startLine": 127
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "Static source tracing reaches the salary sink, and a bundled-Python PoC showed spoofed `manager` and `admin` calls returning the target employee net salary while a normal employee self-scope check rejected the same target."
+      },
+      "extensions": {
+        "candidateIds": [
+          "CS-AW-001",
+          "FE-FRONTEND-AUTH-001"
+        ]
+      },
+      "findingId": "csf_00ebb7a1471833cc9cf028a4",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:1faa35e8f5953c0018eb77caad03e7bc210b9e3c06cdcae5191f8869b26362eb"
+      },
+      "identity": {
+        "anchor": "agent-workflow-client-identity",
+        "instance": "salary-query"
+      },
+      "locations": [
+        {
+          "endLine": 92,
+          "path": "agent_workflow/frontend/chat_app.py",
+          "role": "source",
+          "startLine": 91
+        },
+        {
+          "endLine": 185,
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "role": "state_binding",
+          "startLine": 174
+        },
+        {
+          "endLine": 37,
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "role": "root_control",
+          "startLine": 19
+        },
+        {
+          "endLine": 118,
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "role": "router",
+          "startLine": 112
+        },
+        {
+          "endLine": 218,
+          "path": "agent_workflow/backend/agent/tools.py",
+          "role": "root_control",
+          "startLine": 206
+        },
+        {
+          "endLine": 155,
+          "path": "agent_workflow/backend/agent/tools.py",
+          "role": "sink",
+          "startLine": 127
+        }
+      ],
+      "occurrenceId": "occ_d7276b6eb69bafd3bd429e67",
+      "preventiveControls": [
+        "Centralize authentication and object-level authorization before agent tool routing.",
+        "Pass an immutable authenticated subject object into sensitive HR tools instead of raw client fields."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Bind every agent request to a server-authenticated principal, derive role and employee id from that principal, and make salary checks compare the authenticated subject to the target employee or an authoritative manager/team relationship. Remove role/user selectors from production flows or keep them behind an explicit demo-only flag.",
+      "remediationTests": [
+        "Add negative tests where request state claims a different user or privileged role than the authenticated principal.",
+        "Add positive tests for allowed self, manager, or admin access using an authoritative identity source."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "sidebar-identity",
+          "agent-state",
+          "role-check",
+          "salary-access"
+        ],
+        "summary": "Salary access must be evaluated against a server-authenticated employee and role. This path creates the authorization subject from user-editable Streamlit fields, and the salary tool treats those fields as authoritative."
+      },
+      "ruleId": "authz.client-supplied-identity",
+      "severity": {
+        "changeConditions": "Severity would rise if the workflow were connected to production payroll data or exposed to untrusted users; it would fall if a server-side authenticated principal replaced client-provided identity before tool routing.",
+        "level": "medium",
+        "rationale": "The impact is disclosure of salary, deductions, and net pay through a directly reachable agent path. Severity is held to medium because the repository currently uses mock HR data and local Streamlit deployment, but the same control would protect real salary data if connected."
+      },
+      "summary": "The Streamlit chat UI lets the caller choose `user_role` and `user_id`; `run_agent()` stores those values as trusted state and salary authorization compares them directly to `target_user_id`. A caller can spoof `manager` or `admin` and receive salary fields for another employee.",
+      "taxonomy": {
+        "category": "Authorization bypass / IDOR",
+        "cwe": [
+          "CWE-862",
+          "CWE-639"
+        ]
+      },
+      "title": "Client-controlled identity exposes other employees salary data",
+      "validation": {
+        "counterEvidence": [
+          "The `hr` role is explicitly denied for personal salary lookups, but that does not protect client-controlled `manager` and `admin` roles.",
+          "The current salary records are mock data, so production impact depends on whether this path is connected to real payroll data."
+        ],
+        "evidence": [
+          "Bundled Python imported `backend.agent.workflow.run_agent` and executed salary queries for employee, spoofed manager, and spoofed admin callers.",
+          "The same target employee salary was denied to a normal employee and returned to spoofed manager/admin callers."
+        ],
+        "evidenceRefs": [
+          "sidebar-identity",
+          "agent-state",
+          "salary-router",
+          "salary-access",
+          "salary-return"
+        ],
+        "method": "static source trace plus runtime PoC with bundled Python",
+        "summary": "The trace follows sidebar input into `run_agent()`, through the role-only permission check, into `query_salary_tool()`. The PoC confirmed `employee` querying `E202608` was denied, while spoofed `manager` user `M001` and spoofed `admin` returned `net_salary: 9280` for `E202608`."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "cross-user leave and sick-day disclosure",
+          "sink": "leave balance response",
+          "source": "caller-controlled user id",
+          "summary": "Streamlit `user_id` -> `run_agent()` state -> leave-balance router branch -> `MOCK_LEAVE_BALANCE.get(user_id)` -> agent response."
+        },
+        "evidenceRefs": [
+          "sidebar-user",
+          "leave-router",
+          "leave-balance-sink"
+        ],
+        "reachability": {
+          "attacker": "any user who can access the agent workflow UI",
+          "entrypoint": "agent workflow chat sidebar",
+          "outcome": "cross-user leave and sick-day disclosure",
+          "summary": "A caller changes the sidebar user id to another employee id and asks for leave balance. The router sends that id to the balance tool and the response contains the selected employee balance."
+        },
+        "summary": "A caller changes the sidebar user id to another employee id and asks for leave balance. The router sends that id to the balance tool and the response contains the selected employee balance."
+      },
+      "codeEvidence": [
+        {
+          "code": "        selected_role = st.radio(\"\u8eab\u4efd\", list(ROLE_OPTIONS.keys()), horizontal=True)\n        user_id = st.text_input(\"\u7528\u6237\u7f16\u53f7\", value=\"u001\")",
+          "endLine": 92,
+          "explanation": "The UI lets the caller edit the user identifier used by agent tools.",
+          "id": "sidebar-user",
+          "label": "Caller controls user id",
+          "language": "python",
+          "path": "agent_workflow/frontend/chat_app.py",
+          "startLine": 91
+        },
+        {
+          "code": "def run_agent(\n    user_input: str,\n    user_id: str = \"u001\",\n    user_role: str = \"employee\",\n    pending_state: AgentState | None = None,\n    history: list[dict[str, str]] | None = None,\n) -> AgentState:\n    app = build_hr_agent_graph()\n    initial_state: AgentState = {\n        \"user_input\": user_input,\n        \"user_id\": user_id,\n        \"user_role\": user_role,",
+          "endLine": 185,
+          "explanation": "`run_agent()` copies the supplied `user_id` into state.",
+          "id": "agent-state",
+          "label": "Agent stores supplied user id",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "startLine": 174
+        },
+        {
+          "code": "    elif tool_name == \"query_leave_balance_tool\":\n        result = tool.handler(tool_args.get(\"user_id\", state.get(\"user_id\", \"u001\")))",
+          "endLine": 107,
+          "explanation": "The leave-balance handler is invoked with `tool_args.user_id` or the state `user_id` fallback.",
+          "id": "leave-router",
+          "label": "Router passes state user id",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "startLine": 106
+        },
+        {
+          "code": "def query_leave_balance_tool(user_id: str) -> dict[str, Any]:\n    balance = MOCK_LEAVE_BALANCE.get(user_id, {\"annual_leave_days\": 0, \"sick_leave_days\": 0})\n    return {\"user_id\": user_id, **balance}",
+          "endLine": 95,
+          "explanation": "The tool indexes leave balance data by the supplied user id and returns the result.",
+          "id": "leave-balance-sink",
+          "label": "Leave balance lookup uses supplied key",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tools.py",
+          "startLine": 93
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "The dataflow is direct in source: sidebar `user_id` becomes agent state, the router passes it to `query_leave_balance_tool()`, and the tool returns the balance for that key."
+      },
+      "extensions": {
+        "candidateIds": [
+          "CS-AW-002"
+        ]
+      },
+      "findingId": "csf_4d48e871feaa87c312d239de",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:913c27a36936d25efcbcdb4c25bdbb4f7b96d3463af520e0b7bd67163e140c88"
+      },
+      "identity": {
+        "anchor": "agent-workflow-client-identity",
+        "instance": "leave-balance"
+      },
+      "locations": [
+        {
+          "path": "agent_workflow/frontend/chat_app.py",
+          "role": "source",
+          "startLine": 92
+        },
+        {
+          "endLine": 185,
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "role": "state_binding",
+          "startLine": 174
+        },
+        {
+          "endLine": 107,
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "role": "router",
+          "startLine": 106
+        },
+        {
+          "endLine": 95,
+          "path": "agent_workflow/backend/agent/tools.py",
+          "role": "sink",
+          "startLine": 93
+        }
+      ],
+      "occurrenceId": "occ_c4045b5f1b880782432ecf49",
+      "preventiveControls": [
+        "Centralize authentication and object-level authorization before agent tool routing.",
+        "Pass an immutable authenticated subject object into sensitive HR tools instead of raw client fields."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Use an authenticated principal as the only subject source, and have leave-balance tools enforce self, manager-subordinate, or administrator policy before looking up a target employee. Do not accept a raw `user_id` from client state for sensitive HR lookup.",
+      "remediationTests": [
+        "Add a test proving an employee cannot request a different employee leave balance by changing `user_id` in request state."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "sidebar-user",
+          "agent-state",
+          "leave-router",
+          "leave-balance-sink"
+        ],
+        "summary": "Leave-balance access should be self-or-authorized-subject access. The implementation has no authenticated subject and uses the client-provided `user_id` as both request subject and lookup object."
+      },
+      "ruleId": "authz.client-supplied-identity",
+      "severity": {
+        "changeConditions": "Severity would rise if the leave-balance tool queried real employee data or was reachable from a public deployment; it would fall if the app remains a local-only demo with no sensitive records.",
+        "level": "low",
+        "rationale": "The concrete consequence in this repository is disclosure of mock annual and sick-leave balances, which is lower impact than salary disclosure. The same missing object check would become more serious if the tool were wired to real HR leave balances."
+      },
+      "summary": "The leave-balance path uses the caller-controlled `user_id` from Streamlit state as the lookup key for `MOCK_LEAVE_BALANCE`. There is no object-level check that the requested balance belongs to the authenticated employee or an allowed subordinate.",
+      "taxonomy": {
+        "category": "Authorization bypass / IDOR",
+        "cwe": [
+          "CWE-862",
+          "CWE-639"
+        ]
+      },
+      "title": "Client-controlled user id discloses another employees leave balance",
+      "validation": {
+        "counterEvidence": [
+          "The current sink is mock data; no real HR leave database is present in this repository."
+        ],
+        "evidenceRefs": [
+          "sidebar-user",
+          "agent-state",
+          "leave-router",
+          "leave-balance-sink"
+        ],
+        "method": "static source trace",
+        "summary": "The reviewed path shows `user_id` entering from Streamlit, being stored in agent state, and being used as the leave-balance dictionary key without a self/subordinate/admin check."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "request creation under another employee id",
+          "sink": "created leave request object",
+          "source": "caller-controlled user id and leave request slots",
+          "summary": "Streamlit `user_id` and leave slots -> `run_agent()` state -> `create_leave_request_tool(state)` -> request object with supplied `user_id`."
+        },
+        "evidenceRefs": [
+          "sidebar-user",
+          "leave-create-router",
+          "leave-create-sink"
+        ],
+        "reachability": {
+          "attacker": "any user who can access the agent workflow UI",
+          "entrypoint": "agent workflow leave-application prompt",
+          "outcome": "request creation under another employee id",
+          "preconditions": [
+            "The caller can edit `user_id`",
+            "The prompt includes required leave slots"
+          ],
+          "summary": "A caller changes the sidebar user id to a target employee, provides a complete leave request in chat, and the tool returns a `pending_approval` request for that target id."
+        },
+        "summary": "A caller changes the sidebar user id to a target employee, provides a complete leave request in chat, and the tool returns a `pending_approval` request for that target id."
+      },
+      "codeEvidence": [
+        {
+          "code": "        selected_role = st.radio(\"\u8eab\u4efd\", list(ROLE_OPTIONS.keys()), horizontal=True)\n        user_id = st.text_input(\"\u7528\u6237\u7f16\u53f7\", value=\"u001\")",
+          "endLine": 92,
+          "explanation": "The request subject is editable in the UI.",
+          "id": "sidebar-user",
+          "label": "Caller controls user id",
+          "language": "python",
+          "path": "agent_workflow/frontend/chat_app.py",
+          "startLine": 91
+        },
+        {
+          "code": "def run_agent(\n    user_input: str,\n    user_id: str = \"u001\",\n    user_role: str = \"employee\",\n    pending_state: AgentState | None = None,\n    history: list[dict[str, str]] | None = None,\n) -> AgentState:\n    app = build_hr_agent_graph()\n    initial_state: AgentState = {\n        \"user_input\": user_input,\n        \"user_id\": user_id,\n        \"user_role\": user_role,",
+          "endLine": 185,
+          "explanation": "`run_agent()` copies the supplied `user_id` into state.",
+          "id": "agent-state",
+          "label": "Agent state stores supplied user id",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "startLine": 174
+        },
+        {
+          "code": "    elif tool_name == \"create_leave_request_tool\":\n        result = tool.handler(state)",
+          "endLine": 109,
+          "explanation": "The leave-creation handler receives the entire agent state.",
+          "id": "leave-create-router",
+          "label": "Router forwards full state",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "startLine": 108
+        },
+        {
+          "code": "def create_leave_request_tool(state: AgentState) -> dict[str, Any]:\n    user_id = state.get(\"user_id\", \"u001\")\n    slots = state.get(\"slots\", {})\n    return {\n        \"request_id\": \"LR-0001\",\n        \"user_id\": user_id,\n        \"leave_type\": slots.get(\"leave_type\", \"\u5e74\u5047\"),\n        \"leave_days\": slots.get(\"leave_days\"),\n        \"leave_start_date\": slots.get(\"leave_start_date\"),\n        \"status\": \"pending_approval\",\n        \"message\": \"\u8bf7\u5047\u7533\u8bf7\u5df2\u751f\u6210\uff0c\u7b49\u5f85\u4e3b\u7ba1\u5ba1\u6279\u3002\",\n    }",
+          "endLine": 109,
+          "explanation": "The request object is created with `user_id` from state and status `pending_approval`.",
+          "id": "leave-create-sink",
+          "label": "Created request uses state user id",
+          "language": "python",
+          "path": "agent_workflow/backend/agent/tools.py",
+          "startLine": 98
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "The static path is direct: caller-controlled `user_id` is copied into state and then emitted as the `user_id` on the created leave request."
+      },
+      "extensions": {
+        "candidateIds": [
+          "CS-AW-003"
+        ]
+      },
+      "findingId": "csf_5df3898d1e1d98bdcaff61c7",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:9c7dbe7c18afebf06adb85fc8ba80d07977820cd2a59419b1b4c2adecaf2c15f"
+      },
+      "identity": {
+        "anchor": "agent-workflow-client-identity",
+        "instance": "leave-request-create"
+      },
+      "locations": [
+        {
+          "path": "agent_workflow/frontend/chat_app.py",
+          "role": "source",
+          "startLine": 92
+        },
+        {
+          "endLine": 185,
+          "path": "agent_workflow/backend/agent/workflow.py",
+          "role": "state_binding",
+          "startLine": 174
+        },
+        {
+          "endLine": 109,
+          "path": "agent_workflow/backend/agent/tool_router.py",
+          "role": "router",
+          "startLine": 108
+        },
+        {
+          "endLine": 109,
+          "path": "agent_workflow/backend/agent/tools.py",
+          "role": "sink",
+          "startLine": 98
+        }
+      ],
+      "occurrenceId": "occ_668a6e217335ff3e4dea0f34",
+      "preventiveControls": [
+        "Separate acting principal from target subject in agent state.",
+        "Require policy checks before all state-changing HR tools."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Derive the leave-request subject from an authenticated principal. If delegated creation is needed, add server-side policy for allowed delegates and log the acting principal separately from the target employee.",
+      "remediationTests": [
+        "Add a negative test where an employee tries to create a leave request with another employee id in client state."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "sidebar-user",
+          "agent-state",
+          "leave-create-sink"
+        ],
+        "summary": "Leave requests should be created only for the authenticated employee or an explicitly authorized target. This path uses a client-editable field as that subject and validates only that business slots exist."
+      },
+      "ruleId": "authz.client-supplied-identity",
+      "severity": {
+        "changeConditions": "Severity would rise if leave requests are persisted or submitted to approvers; it would fall if this code remains a non-production demonstration with no state-changing backend.",
+        "level": "low",
+        "rationale": "The repository implementation returns a mock request object rather than persisting to a real approval backend, so current impact is limited. If connected to real workflow state, this becomes an integrity issue for attendance and approval records."
+      },
+      "summary": "The leave-application path creates a `pending_approval` request using `state.user_id`, which originates from the Streamlit sidebar. Required-slot validation checks dates and days, but no control binds the request subject to an authenticated employee.",
+      "taxonomy": {
+        "category": "Authorization bypass / IDOR",
+        "cwe": [
+          "CWE-862",
+          "CWE-639"
+        ]
+      },
+      "title": "Client-controlled user id can create leave requests for another employee",
+      "validation": {
+        "counterEvidence": [
+          "The current request object is mock output and is not persisted in the reviewed code."
+        ],
+        "evidenceRefs": [
+          "agent-state",
+          "leave-create-router",
+          "leave-create-sink"
+        ],
+        "method": "static source trace",
+        "summary": "The reviewed path shows the caller-controlled user id stored in state and copied into the returned leave request object. No code checks that the caller is allowed to create a request for that id."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "unauthenticated access to the HR demo surface",
+          "sink": "HR application pages and agent tools",
+          "source": "network request to the published Streamlit port",
+          "summary": "Docker/compose/CI port publish -> Streamlit app -> client-side role/session state -> HR pages and agent workflow."
+        },
+        "evidenceRefs": [
+          "docker-bind",
+          "compose-port",
+          "ci-run-port"
+        ],
+        "reachability": {
+          "attacker": "network user who can reach the deployment host",
+          "entrypoint": "published Streamlit port `8501`",
+          "outcome": "unauthenticated access to the HR demo surface",
+          "summary": "A network user reaches `http://DEPLOY_HOST:8501`, uses the app demo role controls, and accesses HR dashboard or agent workflows without an enforced identity provider or reverse-proxy auth."
+        },
+        "summary": "A network user reaches `http://DEPLOY_HOST:8501`, uses the app demo role controls, and accesses HR dashboard or agent workflows without an enforced identity provider or reverse-proxy auth."
+      },
+      "codeEvidence": [
+        {
+          "code": "CMD [\"streamlit\", \"run\", \"frontend/app.py\", \"--server.address=0.0.0.0\", \"--server.port=8501\", \"--server.headless=true\", \"--global.developmentMode=false\"]",
+          "explanation": "The container command binds Streamlit to `0.0.0.0` on port `8501`.",
+          "id": "docker-bind",
+          "label": "Streamlit listens on all interfaces",
+          "language": "dockerfile",
+          "path": "Dockerfile",
+          "startLine": 19
+        },
+        {
+          "code": "    ports:\n      - \"8501:8501\"",
+          "endLine": 11,
+          "explanation": "The compose service publishes container port `8501` on the host.",
+          "id": "compose-port",
+          "label": "Compose publishes host port",
+          "language": "yaml",
+          "path": "docker-compose.yml",
+          "startLine": 10
+        },
+        {
+          "code": "      ssh \"$DEPLOY_USER@$DEPLOY_HOST\" \"\n        docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&\n        docker pull $IMAGE_LATEST &&\n        docker stop zhiqi-yunshu || true &&\n        docker rm zhiqi-yunshu || true &&\n        docker run -d --name zhiqi-yunshu --restart unless-stopped -p 8501:8501 $IMAGE_LATEST\n      \"\n  environment:\n    name: production\n    url: http://$DEPLOY_HOST:8501",
+          "endLine": 94,
+          "explanation": "The deploy job runs the container with `-p 8501:8501` and advertises the production URL on that port.",
+          "id": "ci-run-port",
+          "label": "CI deploy publishes production port",
+          "language": "yaml",
+          "path": ".gitlab-ci.yml",
+          "startLine": 85
+        },
+        {
+          "code": "        if st.button(f\"\u4f7f\u7528{ROLE_OPTIONS[role_key]}\u8eab\u4efd\", key=f\"role_{role_key}\", use_container_width=True):\n            switch_role(role_key)\n            st.rerun()",
+          "endLine": 48,
+          "explanation": "The page exposes role-switching buttons.",
+          "id": "login-role-button",
+          "label": "Login page switches role from UI",
+          "language": "python",
+          "path": "frontend/pages/1_Login.py",
+          "startLine": 46
+        },
+        {
+          "code": "def switch_role(role: str) -> None:\n    st.session_state.role = role\n    st.session_state.role_label = ROLE_OPTIONS[role]\n    st.session_state.user = DEMO_USERS[role]",
+          "endLine": 38,
+          "explanation": "`switch_role()` directly replaces the session role and user with demo data.",
+          "id": "session-role",
+          "label": "Role switch writes session state",
+          "language": "python",
+          "path": "frontend/src/state.py",
+          "startLine": 35
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "Static deployment evidence shows `0.0.0.0`, `8501:8501`, and a production URL; frontend state evidence shows role switching is client-side/demo based."
+      },
+      "extensions": {
+        "candidateIds": [
+          "FR-CICD-003"
+        ]
+      },
+      "findingId": "csf_7777b9e8271e64aa519f2002",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:530843399edf294f41393db7759310c0b14b1c5cd469153a8c48f8b16f282af2"
+      },
+      "identity": {
+        "anchor": "deployment-streamlit-public-hr-app",
+        "instance": "port-8501"
+      },
+      "locations": [
+        {
+          "path": "Dockerfile",
+          "role": "binding",
+          "startLine": 19
+        },
+        {
+          "endLine": 11,
+          "path": "docker-compose.yml",
+          "role": "network_exposure",
+          "startLine": 10
+        },
+        {
+          "endLine": 94,
+          "path": ".gitlab-ci.yml",
+          "role": "deployment",
+          "startLine": 90
+        },
+        {
+          "endLine": 48,
+          "path": "frontend/pages/1_Login.py",
+          "role": "client_role_switch",
+          "startLine": 46
+        },
+        {
+          "endLine": 83,
+          "path": "frontend/pages/1_Login.py",
+          "role": "client_role_switch",
+          "startLine": 70
+        },
+        {
+          "endLine": 38,
+          "path": "frontend/src/state.py",
+          "role": "client_role_switch",
+          "startLine": 35
+        }
+      ],
+      "occurrenceId": "occ_eabf40c282426d4400964d8e",
+      "preventiveControls": [
+        "Separate demo role switching from production builds with an explicit environment flag.",
+        "Document a production deployment pattern with TLS and authentication."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Place the Streamlit app behind an authenticated reverse proxy, VPN, or allowlisted internal network; terminate TLS; remove direct `8501:8501` publication for production; and enforce login/role authorization server-side before rendering HR pages or invoking agent tools.",
+      "remediationTests": [
+        "Add CI policy checks that fail if production compose/CI publishes Streamlit directly without an auth proxy.",
+        "Add an integration test proving unauthenticated sessions cannot access HR pages."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "docker-bind",
+          "compose-port",
+          "ci-run-port",
+          "session-role"
+        ],
+        "summary": "Production HR workflows should be exposed only behind an authenticated, authorized boundary. This deployment publishes the Streamlit service directly and the app implements role changes with client/session state intended for demos."
+      },
+      "ruleId": "deployment.unauthenticated-streamlit",
+      "severity": {
+        "changeConditions": "Severity would rise if `DEPLOY_HOST:8501` is Internet-accessible or connected to real HR backends; it would fall if the port is restricted to a private development network and real authentication is added before any sensitive integration.",
+        "level": "medium",
+        "rationale": "A network-reachable HR app with demo role switching exposes the authorization weaknesses found in the app and agent surfaces. Severity is medium because current data is mock/demo data, but the deployment is explicitly labeled production and would expose real HR workflows if connected."
+      },
+      "summary": "The Docker and GitLab deploy paths bind Streamlit to `0.0.0.0`, publish host port `8501`, and advertise `http://$DEPLOY_HOST:8501` as the production URL. The app itself relies on demo role switching and session state rather than a server-enforced authentication boundary.",
+      "taxonomy": {
+        "category": "Missing authentication / public exposure",
+        "cwe": [
+          "CWE-306",
+          "CWE-862"
+        ]
+      },
+      "title": "Production deploy exposes unauthenticated Streamlit HR app on port 8501",
+      "validation": {
+        "counterEvidence": [
+          "The current dataset is mock/demo data and no external network reachability test was performed from this sandbox."
+        ],
+        "evidenceRefs": [
+          "docker-bind",
+          "compose-port",
+          "ci-run-port",
+          "login-role-button",
+          "session-role"
+        ],
+        "method": "static deployment and frontend control review",
+        "summary": "Dockerfile, compose, and GitLab deployment settings show the app exposed on host port `8501`. The frontend login/session code shows role selection is not a server-side authentication control."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "command execution on the deployment host",
+          "sink": "remote shell running as `DEPLOY_USER`",
+          "source": "CI/CD variables and image values",
+          "summary": "GitLab CI variable -> YAML block scalar -> local `ssh` command -> remote shell -> `docker login/pull/run` command stream."
+        },
+        "evidenceRefs": [
+          "deploy-ssh",
+          "ci-docker-deploy-ssh"
+        ],
+        "reachability": {
+          "attacker": "project user or CI operator with deploy-variable influence",
+          "entrypoint": "manual GitLab deploy job on `main`",
+          "outcome": "command execution on the deployment host",
+          "preconditions": [
+            "Variable or image value influence",
+            "Ability to run the deploy job"
+          ],
+          "summary": "An attacker who can affect a deploy variable or image reference introduces shell metacharacters. The runner expands the variable into the remote command string, and the remote shell executes the injected command on the deployment host."
+        },
+        "summary": "An attacker who can affect a deploy variable or image reference introduces shell metacharacters. The runner expands the variable into the remote command string, and the remote shell executes the injected command on the deployment host."
+      },
+      "codeEvidence": [
+        {
+          "code": "      ssh \"$DEPLOY_USER@$DEPLOY_HOST\" \"\n        docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&\n        docker pull $IMAGE_LATEST &&\n        docker stop zhiqi-yunshu || true &&\n        docker rm zhiqi-yunshu || true &&\n        docker run -d --name zhiqi-yunshu --restart unless-stopped -p 8501:8501 $IMAGE_LATEST",
+          "endLine": 90,
+          "explanation": "The SSH command sends a remote shell string containing unquoted CI variables.",
+          "id": "deploy-ssh",
+          "label": "Main deploy interpolates variables in remote shell",
+          "language": "yaml",
+          "path": ".gitlab-ci.yml",
+          "startLine": 85
+        },
+        {
+          "code": "      ssh \"$DEPLOY_USER@$DEPLOY_HOST\" \"\n        docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&\n        docker pull $IMAGE_LATEST &&\n        docker stop zhiqi-yunshu || true &&\n        docker rm zhiqi-yunshu || true &&\n        docker run -d --name zhiqi-yunshu --restart unless-stopped -p 8501:8501 $IMAGE_LATEST",
+          "endLine": 74,
+          "explanation": "The duplicate CI configuration has the same remote shell interpolation pattern.",
+          "id": "ci-docker-deploy-ssh",
+          "label": "ci_docker deploy repeats the same pattern",
+          "language": "yaml",
+          "path": "ci_docker/.gitlab-ci.yml",
+          "startLine": 69
+        }
+      ],
+      "confidence": {
+        "level": "medium",
+        "rationale": "The shell dataflow is clear in CI YAML, but exploitability depends on GitLab variable protection and who can trigger or modify deploy inputs in the real project."
+      },
+      "extensions": {
+        "candidateIds": [
+          "FR-CICD-001"
+        ]
+      },
+      "findingId": "csf_516652548143fee11ade7926",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:18bc9b29b20c8b545a336e1a58c776ee341ca64d470998224e42572788d7fd2a"
+      },
+      "identity": {
+        "anchor": "gitlab-ci-remote-ssh-deploy",
+        "instance": "unquoted-vars"
+      },
+      "locations": [
+        {
+          "endLine": 90,
+          "path": ".gitlab-ci.yml",
+          "role": "sink",
+          "startLine": 85
+        },
+        {
+          "endLine": 74,
+          "path": "ci_docker/.gitlab-ci.yml",
+          "role": "sink",
+          "startLine": 69
+        }
+      ],
+      "occurrenceId": "occ_c4863111e97d6589a96a38b7",
+      "preventiveControls": [
+        "Protect deploy variables and restrict manual production jobs to trusted maintainers.",
+        "Use a deployment tool or SSH wrapper that preserves argv boundaries."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Move deployment logic into a checked-in remote script with `set -euo pipefail` and pass values as quoted environment variables, or use SSH argument passing with strict single-quote escaping for every value. Keep deploy variables protected/masked and avoid expanding secrets inside command strings.",
+      "remediationTests": [
+        "Add a CI lint or shellcheck-style test that fails on unquoted remote-shell variable interpolation in deploy jobs."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "deploy-ssh",
+          "ci-docker-deploy-ssh"
+        ],
+        "summary": "CI variables should cross the SSH boundary as quoted data or as environment values consumed by a fixed script. This job splices variable text into a remote shell command, so shell syntax in a variable can change the command stream."
+      },
+      "ruleId": "ci.remote-shell-injection",
+      "severity": {
+        "changeConditions": "Severity would rise if untrusted maintainers can run protected deploy pipelines or set deployment variables; it would fall if all interpolated variables are protected immutable values and the remote command is rewritten with robust quoting.",
+        "level": "medium",
+        "rationale": "Successful exploitation can execute commands on the deployment host, but likelihood is limited by the job being manual and scoped to the `main` branch and by the need to influence protected CI variables or image values."
+      },
+      "summary": "The deploy jobs build a double-quoted `ssh` command and interpolate registry, image, and deployment variables inside the remote shell script without argv-level quoting. If an attacker can influence one of those variables in a protected deployment context, shell metacharacters can execute on the deployment host as `DEPLOY_USER`.",
+      "taxonomy": {
+        "category": "CI/CD command injection",
+        "cwe": [
+          "CWE-78"
+        ]
+      },
+      "title": "Unquoted CI variables are interpolated into the remote deploy shell",
+      "validation": {
+        "counterEvidence": [
+          "The job is manual and gated to `main`, reducing but not removing risk when variable control or deploy permission is delegated."
+        ],
+        "evidenceRefs": [
+          "deploy-ssh",
+          "ci-docker-deploy-ssh"
+        ],
+        "method": "static source trace",
+        "summary": "Both deploy jobs pass unquoted variables such as `CI_REGISTRY`, `CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, and `IMAGE_LATEST` into a remote shell string. `ssh-keyscan` and branch/manual rules do not quote or sanitize those values."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "cross-user HR and candidate data visibility",
+          "sink": "browser-rendered tables",
+          "source": "global HR/candidate datasets",
+          "summary": "Shared mock data import -> page dataframe construction -> `st.dataframe()` render."
+        },
+        "evidenceRefs": [
+          "workflow-tables",
+          "upload-candidates",
+          "dashboard-table"
+        ],
+        "reachability": {
+          "attacker": "any user who can access the Streamlit frontend pages",
+          "entrypoint": "workflow, upload, and dashboard pages",
+          "outcome": "cross-user HR and candidate data visibility",
+          "summary": "A user who can open the workflow, upload, or dashboard pages receives shared HR/candidate tables without object-level filtering."
+        },
+        "summary": "A user who can open the workflow, upload, or dashboard pages receives shared HR/candidate tables without object-level filtering."
+      },
+      "codeEvidence": [
+        {
+          "code": "        st.markdown(\"#### \u8bf7\u5047\u8bb0\u5f55\")\n        if not leave_result.ok:\n            st.caption(leave_result.get(\"message\", \"\u670d\u52a1\u6682\u672a\u8fde\u63a5\uff0c\u5df2\u4f7f\u7528\u6f14\u793a\u6570\u636e\u3002\"))\n        st.dataframe(pd.DataFrame(leave_rows), use_container_width=True, hide_index=True)\n\nwith tab_expense:\n    left, right = st.columns([1, 1])\n    with left:\n        st.markdown(\"#### \u65b0\u5efa\u62a5\u9500\u7533\u8bf7\")\n        expense_name = st.text_input(\"\u62a5\u9500\u4e8b\u9879\", value=\"\u529e\u516c\u7528\u54c1\")\n        amount = st.number_input(\"\u62a5\u9500\u91d1\u989d\", min_value=0.0, value=120.0, step=10.0)\n        note = st.text_area(\"\u8bf4\u660e\", value=\"\u529e\u516c\u7528\u54c1\u91c7\u8d2d\")\n        if st.button(\"\u63d0\u4ea4\u62a5\u9500\u7533\u8bf7\", type=\"primary\"):\n            st.success(\"\u62a5\u9500\u7533\u8bf7\u5df2\u63d0\u4ea4\uff0c\u7b49\u5f85\u5ba1\u6279\u3002\")\n            st.write(f\"\u62a5\u9500\u4e8b\u9879\uff1a{expense_name}\")\n            st.write(f\"\u62a5\u9500\u91d1\u989d\uff1a{amount:.2f} \u5143\")\n            st.write(f\"\u8bf4\u660e\uff1a{note}\")\n    with right:\n        st.markdown(\"#### \u62a5\u9500\u8bb0\u5f55\")\n        st.dataframe(pd.DataFrame(EXPENSE_REQUESTS), use_container_width=True, hide_index=True)\n\nwith tab_approval:\n    st.markdown(\"#### \u5f85\u5904\u7406\u5ba1\u6279\")\n    approval_df = pd.DataFrame(LEAVE_REQUESTS + EXPENSE_REQUESTS)\n    st.dataframe(approval_df, use_container_width=True, hide_index=True)",
+          "endLine": 72,
+          "explanation": "The workflow page renders leave, expense, and combined approval datasets without a role or subject filter.",
+          "id": "workflow-tables",
+          "label": "Workflow page renders shared tables",
+          "language": "python",
+          "path": "frontend/pages/3_Workflows.py",
+          "startLine": 48
+        },
+        {
+          "code": "with right:\n    st.markdown(\"#### \u8bc4\u5206\u7ed3\u679c\u793a\u4f8b\")\n    candidate_df = pd.DataFrame(CANDIDATES)\n    st.dataframe(candidate_df, use_container_width=True, hide_index=True)",
+          "endLine": 78,
+          "explanation": "The upload page displays the complete candidate table.",
+          "id": "upload-candidates",
+          "label": "Upload page renders candidate dataset",
+          "language": "python",
+          "path": "frontend/pages/4_File_Upload.py",
+          "startLine": 75
+        },
+        {
+          "code": "st.markdown(\"#### \u660e\u7ec6\u6570\u636e\")\nst.dataframe(leave_df, use_container_width=True, hide_index=True)",
+          "endLine": 46,
+          "explanation": "The dashboard page renders the leave dataframe directly.",
+          "id": "dashboard-table",
+          "label": "Dashboard renders leave details",
+          "language": "python",
+          "path": "frontend/pages/5_Dashboard.py",
+          "startLine": 45
+        },
+        {
+          "code": "LEAVE_REQUESTS = [\n    {\n        \"id\": \"L-20260707-001\",\n        \"applicant\": \"\u5f20\u540c\u5b66\",\n        \"type\": \"\u5e74\u5047\",\n        \"start\": \"2026-07-20\",\n        \"days\": 1,\n        \"status\": \"\u5f85\u4e3b\u7ba1\u5ba1\u6279\",\n    },\n    {\n        \"id\": \"L-20260706-003\",\n        \"applicant\": \"\u9648\u540c\u5b66\",\n        \"type\": \"\u4e8b\u5047\",\n        \"start\": \"2026-07-18\",\n        \"days\": 0.5,\n        \"status\": \"\u5df2\u901a\u8fc7\",\n    },\n    {\n        \"id\": \"L-20260706-002\",\n        \"applicant\": \"\u738b\u540c\u5b66\",\n        \"type\": \"\u5e74\u5047\",\n        \"start\": \"2026-07-16\",\n        \"days\": 2,\n        \"status\": \"\u88ab\u9a73\u56de\",\n    },\n]\n\nEXPENSE_REQUESTS = [\n    {\"id\": \"E-001\", \"name\": \"\u5dee\u65c5\u62a5\u9500\", \"amount\": 320.0, \"status\": \"\u5f85\u5ba1\u6279\"},\n    {\"id\": \"E-002\", \"name\": \"\u529e\u516c\u7528\u54c1\", \"amount\": 89.5, \"status\": \"\u5df2\u901a\u8fc7\"},\n]\n\nCANDIDATES = [",
+          "endLine": 45,
+          "explanation": "The data source contains global leave, expense, and candidate records shared by the pages.",
+          "id": "mock-data",
+          "label": "Shared mock HR records",
+          "language": "python",
+          "path": "frontend/src/mock_data.py",
+          "startLine": 13
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "The rendered tables and shared data sources are visible in source, and no filtering or authorization control appears on these page paths."
+      },
+      "extensions": {
+        "candidateIds": [
+          "FE-FRONTEND-DATA-004"
+        ]
+      },
+      "findingId": "csf_68049ec86f74afd37a668200",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:cb4410c161b24e19b8d784b1e132e852fe0b87d4521dcac20d35d1dcaad5dc88"
+      },
+      "identity": {
+        "anchor": "frontend-global-hr-mock-data",
+        "instance": "workflows-dashboard-upload"
+      },
+      "locations": [
+        {
+          "path": "frontend/pages/3_Workflows.py",
+          "role": "sink",
+          "startLine": 51
+        },
+        {
+          "endLine": 72,
+          "path": "frontend/pages/3_Workflows.py",
+          "role": "sink",
+          "startLine": 67
+        },
+        {
+          "endLine": 78,
+          "path": "frontend/pages/4_File_Upload.py",
+          "role": "sink",
+          "startLine": 77
+        },
+        {
+          "endLine": 46,
+          "path": "frontend/pages/5_Dashboard.py",
+          "role": "sink",
+          "startLine": 45
+        },
+        {
+          "endLine": 18,
+          "path": "frontend/src/mock_data.py",
+          "role": "data_source",
+          "startLine": 13
+        },
+        {
+          "endLine": 45,
+          "path": "frontend/src/mock_data.py",
+          "role": "data_source",
+          "startLine": 40
+        }
+      ],
+      "occurrenceId": "occ_bda3dbceaba1075c61a8ee99",
+      "preventiveControls": [
+        "Require every page with HR data to declare its authorization policy.",
+        "Add row-scope tests when replacing mock data with backend services."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Fetch data through backend APIs that apply role and object-level authorization, and render only rows allowed for the authenticated principal. Keep mock-wide tables behind a demo-only flag or clearly separate demo pages from production navigation.",
+      "remediationTests": [
+        "Add tests that employee users see only their own leave/expense rows and managers see only authorized team rows."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "workflow-tables",
+          "upload-candidates",
+          "dashboard-table",
+          "mock-data"
+        ],
+        "summary": "The UI should render records scoped to the authenticated principal and role. Instead, pages import global datasets and render them wholesale, so page access implies access to every record in the dataset."
+      },
+      "ruleId": "data-exposure.frontend-unfiltered-hr-pages",
+      "severity": {
+        "changeConditions": "Severity would rise if `LEAVE_REQUESTS`, `EXPENSE_REQUESTS`, or `CANDIDATES` are backed by real services; it would fall if the pages remain demo-only and are clearly disabled in production.",
+        "level": "low",
+        "rationale": "The exposed records are mock/demo data in the current repository, so current impact is limited. If these pages are switched to real HR data without adding authorization, the issue becomes broader cross-user data exposure."
+      },
+      "summary": "Several Streamlit pages render global leave, expense, approval, and candidate datasets directly from shared mock data. The pages do not filter by authenticated user, role, department, or manager relationship before rendering tables.",
+      "taxonomy": {
+        "category": "Missing authorization / data exposure",
+        "cwe": [
+          "CWE-862",
+          "CWE-200"
+        ]
+      },
+      "title": "Workflow and dashboard pages render shared HR data without role filtering",
+      "validation": {
+        "counterEvidence": [
+          "The repository data source is mock data and not a production database."
+        ],
+        "evidenceRefs": [
+          "workflow-tables",
+          "upload-candidates",
+          "dashboard-table",
+          "mock-data"
+        ],
+        "method": "static source trace",
+        "summary": "The inspected Streamlit pages call `st.dataframe()` on complete shared datasets. No page-level role guard or row-level filter was found on these paths."
+      }
+    },
+    {
+      "attackPath": {
+        "dataflow": {
+          "outcome": "registry credential disclosure",
+          "sink": "remote process arguments and command telemetry",
+          "source": "`CI_REGISTRY_PASSWORD`",
+          "summary": "GitLab masked variable -> remote SSH shell command -> `docker login -p` argv -> host process/audit visibility."
+        },
+        "evidenceRefs": [
+          "deploy-login-password",
+          "ci-docker-deploy-login-password"
+        ],
+        "reachability": {
+          "attacker": "deployment-host local user or log/audit observer",
+          "entrypoint": "manual deploy job",
+          "outcome": "registry credential disclosure",
+          "summary": "During deployment, the remote host runs a `docker login` process whose argv contains the registry password. A local observer or audit pipeline that records command arguments can capture the secret."
+        },
+        "summary": "During deployment, the remote host runs a `docker login` process whose argv contains the registry password. A local observer or audit pipeline that records command arguments can capture the secret."
+      },
+      "codeEvidence": [
+        {
+          "code": "      ssh \"$DEPLOY_USER@$DEPLOY_HOST\" \"\n        docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&\n        docker pull $IMAGE_LATEST &&",
+          "endLine": 87,
+          "explanation": "The remote deploy command passes the registry password with `-p`.",
+          "id": "deploy-login-password",
+          "label": "Deploy uses password argument",
+          "language": "yaml",
+          "path": ".gitlab-ci.yml",
+          "startLine": 85
+        },
+        {
+          "code": "      ssh \"$DEPLOY_USER@$DEPLOY_HOST\" \"\n        docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&\n        docker pull $IMAGE_LATEST &&",
+          "endLine": 71,
+          "explanation": "The duplicate deploy job repeats the same `-p` pattern.",
+          "id": "ci-docker-deploy-login-password",
+          "label": "Duplicate deploy uses password argument",
+          "language": "yaml",
+          "path": "ci_docker/.gitlab-ci.yml",
+          "startLine": 69
+        },
+        {
+          "code": "    - echo \"$CI_REGISTRY_PASSWORD\" | docker login \"$CI_REGISTRY\" -u \"$CI_REGISTRY_USER\" --password-stdin",
+          "explanation": "The build job shows the safer `--password-stdin` pattern already used elsewhere.",
+          "id": "build-password-stdin",
+          "label": "Build job uses safer stdin pattern",
+          "language": "yaml",
+          "path": ".gitlab-ci.yml",
+          "startLine": 59
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "The secret-handling difference is explicit in CI YAML: build uses `--password-stdin`, while deploy uses `-p $CI_REGISTRY_PASSWORD`."
+      },
+      "extensions": {
+        "candidateIds": [
+          "FR-CICD-002"
+        ]
+      },
+      "findingId": "csf_03ac71f417eefe8847a357b0",
+      "fingerprints": {
+        "algorithm": "codex-security/v1",
+        "primary": "codex-security/v1:sha256:7ca7464251ee9e56ed45409b7b424889428f8dacc1917ce080d39151aa766d51"
+      },
+      "identity": {
+        "anchor": "gitlab-ci-docker-login-password-argv",
+        "instance": "deploy-job"
+      },
+      "locations": [
+        {
+          "path": ".gitlab-ci.yml",
+          "role": "sink",
+          "startLine": 86
+        },
+        {
+          "path": "ci_docker/.gitlab-ci.yml",
+          "role": "sink",
+          "startLine": 70
+        },
+        {
+          "path": ".gitlab-ci.yml",
+          "role": "safe_comparison",
+          "startLine": 59
+        },
+        {
+          "path": "ci_docker/.gitlab-ci.yml",
+          "role": "safe_comparison",
+          "startLine": 43
+        }
+      ],
+      "occurrenceId": "occ_96f3c6e09b9e7220b9e7c841",
+      "preventiveControls": [
+        "Use short-lived least-privilege deploy tokens for registry pulls.",
+        "Keep CI variables masked and protected."
+      ],
+      "provenance": {
+        "source": "codex_security_repository_scan"
+      },
+      "remediation": "Use `docker login --password-stdin` in the remote deploy step as well. Pass the password over stdin or a protected secret store rather than as a command argument, and ensure deployment logs never echo the expanded remote command.",
+      "remediationTests": [
+        "Add a CI lint check rejecting `docker login -p` or `--password` in repository CI files."
+      ],
+      "rootCause": {
+        "evidenceRefs": [
+          "deploy-login-password",
+          "build-password-stdin"
+        ],
+        "summary": "Registry credentials should not be placed in process arguments or remote shell command text. The deploy job regresses from the safer build-job pattern and exposes the secret where host-local observers may read process arguments or command telemetry."
+      },
+      "ruleId": "secret.exposed-process-argument",
+      "severity": {
+        "changeConditions": "Severity would rise if the deployment host is shared, heavily monitored with broad log access, or the registry password has broad write privileges; it would fall if the credential is short-lived, narrowly scoped, and the remote host is single-tenant with restricted telemetry access.",
+        "level": "low",
+        "rationale": "The issue can disclose a registry credential to observers on the deployment host, but exploitation requires local observation/audit access to that host during deployment or access to captured command telemetry."
+      },
+      "summary": "The build jobs correctly use `docker login --password-stdin`, but the deployment jobs pass `CI_REGISTRY_PASSWORD` as `docker login -p` inside the remote SSH command. That exposes the registry secret in remote process arguments and potentially shell history, audit, or process-monitoring telemetry on the deployment host.",
+      "taxonomy": {
+        "category": "Secret exposure in process arguments",
+        "cwe": [
+          "CWE-522"
+        ]
+      },
+      "title": "Deploy job exposes registry password through docker login command arguments",
+      "validation": {
+        "evidenceRefs": [
+          "deploy-login-password",
+          "ci-docker-deploy-login-password",
+          "build-password-stdin"
+        ],
+        "method": "static source trace",
+        "summary": "The deployment command includes `-p $CI_REGISTRY_PASSWORD`, while build jobs use `echo ... | docker login ... --password-stdin`. No runtime process capture was performed in this read-only scan."
+      }
+    }
+  ],
+  "scanId": "d709131d-8bbb-4a62-9b00-9ae024a50085",
+  "schemaVersion": "1.0"
+}

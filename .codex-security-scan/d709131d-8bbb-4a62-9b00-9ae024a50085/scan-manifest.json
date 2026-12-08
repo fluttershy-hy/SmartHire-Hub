@@ -1,0 +1,199 @@
+{
+  "documentType": "codex-security.scan-manifest",
+  "scan": {
+    "artifacts": [
+      {
+        "mediaType": "application/json",
+        "path": "findings.json",
+        "sha256": "4ff7dfcc05a604715ef40542ff60f004fe8eb6df5d2c413d0f6f02655dcc062b"
+      },
+      {
+        "mediaType": "application/json",
+        "path": "coverage.json",
+        "sha256": "e30699b2365e048ba82da30c531203a8dff332b28dbdb63a06a3f8f414adcff0"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/agent_workflow_file_review_report.md",
+        "sha256": "b691d5b654bed7ecf3aa29ebe7863dc18986299c794111a5c2132df2c1d82940"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/deep_review_input.jsonl",
+        "sha256": "5b1ff92b14355139ac7ab645e0d18b79ee8370b628db6a98bff4dcf7c457a73e"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/finding_discovery_report.md",
+        "sha256": "f1a8f7d42dc6befa34f7c4c1a0287661bc232205610aa70022fa59604def1858"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/rank_input.jsonl",
+        "sha256": "979b723e4d559a12560cbdf9d0fe83f4dba3377a931f019d460e7458fb74356d"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/raw_candidates.jsonl",
+        "sha256": "9f18a614d4aff95245d1e8dc1e1a8d9d2772187336153bd9f28cd0abacea44e4"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/02_discovery/work_ledger.jsonl",
+        "sha256": "d0ac4446470ffba784283dda9ba3501a3b30e7244383f6156bfe605927b0456e"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/03_coverage/reviewed_surfaces.md",
+        "sha256": "7828d175e945538d9ae3656d76df3b4221787b2503c2ebb6e3623fb62f4b9dff"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/CS-AW-001/candidate_ledger.jsonl",
+        "sha256": "51eb2bf69099f7ac4cc3769d3a6ed7c8a0b6ef6bbdc2c23affc650609c773a49"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/CS-AW-002/candidate_ledger.jsonl",
+        "sha256": "57175b5226bdfffebf3d6980fd395885216475b016e1194eb7dd40e2da3d48bf"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/CS-AW-003/candidate_ledger.jsonl",
+        "sha256": "a9b1c7b3ea6de6d0e7c2e72ade47e7cfc3e5a565c43b81b2cbfc2d6fe4f32e2d"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FE-FRONTEND-AUTH-001/candidate_ledger.jsonl",
+        "sha256": "72a65dad6b2055a43eb21f17c533a9c59ae984657bc639e8cee6b9fb5e2d91ee"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FE-FRONTEND-AUTHZ-003/candidate_ledger.jsonl",
+        "sha256": "bfc8055168a7328d6b1e3a0ecaa45c7756f3ddd8d9bc75303451864caaf621af"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FE-FRONTEND-BOLA-002/candidate_ledger.jsonl",
+        "sha256": "01691f7fbb11ef801ffc75e87ab5abda28b71d726a742e22821fef49cb745287"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FE-FRONTEND-DATA-004/candidate_ledger.jsonl",
+        "sha256": "6d98608dc9debc51b14bdebb283ba1269945b698ba6b4c798af2968d44530f3f"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FR-CICD-001/candidate_ledger.jsonl",
+        "sha256": "91a715c0306bd6924350f5f82fda5cffd2231efce63536ae5c22212d3dbedf0c"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FR-CICD-002/candidate_ledger.jsonl",
+        "sha256": "e6763ee4c9d2796ba12cd1665438d906cf759bf49d2f95ca762afe80947cc9ba"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FR-CICD-003/candidate_ledger.jsonl",
+        "sha256": "d5abb64ceb6a5f5c15df9a65d6f483e2f1ce66644020c29aa9e565c029f1d454"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FR-CICD-004/candidate_ledger.jsonl",
+        "sha256": "552a31b8f3d8f92fa187acaf11fdf51a4e9863ef51bcd17bbc4f1059afbc15ee"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/FR-CICD-005/candidate_ledger.jsonl",
+        "sha256": "ccc4b7b10088fde0185309931d533891c2fd3debb477de9a0916550dbdcd4445"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/RAG-DOS-001/candidate_ledger.jsonl",
+        "sha256": "1a515adfc863291a61b9ec1375f2eeb1ade69b834862f74a921dd55c71aa6c96"
+      },
+      {
+        "mediaType": "application/octet-stream",
+        "path": "artifacts/05_findings/RAG-FILE-001/candidate_ledger.jsonl",
+        "sha256": "a99c90b2a45066a703c17375ce1aed03c8c4566d520b9fddff667435b02fd0d7"
+      }
+    ],
+    "completedAt": "2026-07-09T03:12:04Z",
+    "coverageRef": "coverage.json",
+    "findingsRef": "findings.json",
+    "id": "d709131d-8bbb-4a62-9b00-9ae024a50085",
+    "producer": {
+      "name": "codex-security-plugin",
+      "version": "2f1a8948"
+    },
+    "scope": {
+      "artifactsReviewed": [
+        "artifacts/01_context/threat_model.md",
+        "artifacts/02_discovery/rank_input.jsonl",
+        "artifacts/02_discovery/deep_review_input.jsonl",
+        "artifacts/02_discovery/work_ledger.jsonl",
+        "artifacts/02_discovery/raw_candidates.jsonl",
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/*/candidate_ledger.jsonl"
+      ],
+      "context": "The scan used a repo-local artifact directory because the Codex Security app scan directory was not writable from the sandbox after escalation failed with a transient approval-service error.",
+      "excludePaths": [],
+      "includePaths": [
+        "."
+      ],
+      "limitations": [
+        "Current HR records are mock/demo data; severity changes if real payroll, leave, candidate, or approval data is connected.",
+        "Several frontend API calls reference backend endpoints that are absent in this repository, so backend authorization behavior was deferred rather than reported as exploitable.",
+        "RAG loader hardening gaps were deferred because reviewed upload/import surfaces do not pass attacker-controlled paths into the loader.",
+        "The official Codex Security app scan directory could not be written; canonical artifacts are stored under the repository-local `.codex-security-scan` directory."
+      ],
+      "runtimeStatus": "Static repository review with one bundled-Python runtime PoC for the agent salary authorization path. No production deployment or external network reachability test was performed.",
+      "summary": "Repository-wide Codex Security scan of the Streamlit HR prototype, agent workflow, RAG helpers, Docker/GitLab deployment files, scripts, and tests in `D:/2024-se-49`.",
+      "validationMode": "repository-wide static review with candidate ledgers, worker receipts, and targeted runtime PoC"
+    },
+    "sealedAt": "2026-07-09T03:12:04Z",
+    "startedAt": "2026-07-09T02:23:16Z",
+    "status": "completed",
+    "target": {
+      "displayName": "2024-se-49",
+      "kind": "git_worktree",
+      "revision": "899b3793a6faedaf868a07bbca23578c43cf664a",
+      "snapshotDigest": "codex-security-snapshot/v1:sha256:abd2df34301f33bf1ff7a8be9465a09b11efe4f48ab08af28f23ec39fa5add88",
+      "targetId": "target_sha256_a0b53b0553f25ab6f23647e2313b627808dff8b408860f6d0b886f82762231af"
+    },
+    "threatModel": {
+      "assets": [
+        "Salary slips, leave balances, leave requests, expense approvals, candidate data, and HR dashboard summaries.",
+        "Agent tool routing state and role/user identity fields.",
+        "GitLab CI/CD registry credentials and deployment host access.",
+        "Dockerized Streamlit production deployment surface."
+      ],
+      "assumptions": [
+        "The reviewed application is a prototype/demo today, but deployment files describe a production Streamlit service.",
+        "Mock data limits immediate data impact; real backend integration would increase impact for the same missing controls.",
+        "No external network access or live deployment target was exercised during this scan."
+      ],
+      "attackerCapabilities": [
+        "Interact with Streamlit pages and edit visible form/session inputs.",
+        "Submit natural-language prompts to the agent workflow.",
+        "Access a deployed Streamlit service if host port `8501` is reachable.",
+        "Influence CI variables or pipeline configuration if granted project/deploy permissions."
+      ],
+      "securityObjectives": [
+        "Bind HR actions to an authenticated principal and enforce object-level authorization for every sensitive tool and page.",
+        "Prevent public unauthenticated access to HR workflows in production deployment.",
+        "Keep CI secrets out of command text and prevent shell injection across SSH deployment boundaries.",
+        "Contain file/RAG processing to approved paths and bounded resource usage before wiring uploads to loaders."
+      ],
+      "summary": "This repository is a Streamlit-based HR assistant/prototype with agent workflow tools for salary, leave, policy, recruitment, dashboards, and deployment automation. The primary trust boundaries are browser/UI input into Streamlit session state, client-provided identity into agent tools, frontend pages into future backend APIs, file-upload metadata into parsing/RAG components, CI variables into remote deployment shells, and network users into the deployed Streamlit port.",
+      "trustBoundaries": [
+        "Browser and Streamlit session state to backend agent workflow.",
+        "Caller-provided role/user fields to HR authorization checks.",
+        "CI/CD variables and image names to remote shell commands over SSH.",
+        "Network users to published Streamlit port `8501`.",
+        "Uploaded files and future import paths to RAG parsing/loading helpers."
+      ]
+    }
+  },
+  "schemaVersion": "1.0"
+}

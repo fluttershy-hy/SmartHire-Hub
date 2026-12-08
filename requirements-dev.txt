@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Local quality gate tooling.  Keep this separate from runtime dependencies.
+coverage>=7.6,<8.0

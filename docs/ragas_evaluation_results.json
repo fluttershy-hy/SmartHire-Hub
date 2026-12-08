@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-16T08:16:00.539109+00:00",
+  "dataset": "rag\\evaluation_dataset.json",
+  "answerMode": "fallback",
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "context_precision",
+    "context_recall"
+  ],
+  "summary": {
+    "caseCount": 6,
+    "averages": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8823,
+      "context_precision": 0.9167,
+      "context_recall": 1.0,
+      "source_hit_rate": 1.0
+    },
+    "thresholds": {
+      "faithfulness": 0.7,
+      "answer_relevancy": 0.6,
+      "context_precision": 0.6,
+      "context_recall": 0.7,
+      "source_hit_rate": 1.0
+    },
+    "thresholdResults": {
+      "faithfulness": true,
+      "answer_relevancy": true,
+      "context_precision": true,
+      "context_recall": true,
+      "source_hit_rate": true
+    },
+    "passed": true
+  },
+  "cases": [
+    {
+      "id": "annual-leave-five-years",
+      "question": "工作满五年，有多少天年假？",
+      "reference": "累计工作满3年不足10年，每年可享受8天带薪年假，因此工作满5年可享受8天年假。",
+      "expectedSources": [
+        "annual_leave_policy"
+      ],
+      "response": "根据公司《员工年假管理办法》，累计工作满 3 年但不足 10 年，每年可享受 8 天带薪年假。你工作满 5 年，因此年假为 8 天。",
+      "retrievedContexts": [
+        "二、年假核定标准\n累计工作满 1 年不足 3 年，每年带薪年假 5 天；\n累计工作满 3 年不足 10 年，每年带薪年假 8 天；\n累计工作满 10 年及以上，每年带薪年假 12 天。\n三、年休假待遇",
+        "员工年假管理办法\n为了规范公司员工休息休假管理，维护员工的休息休假权利，充分调\n动员工的工作积极性，提高工作效率，根据《中华人民共和国劳动法》、\n《职工带薪年休假条例》和其他有关法律、法规的规定，结合公司实\n际情况，制订本暂行办法。",
+        "七、审批流程\n员工在平台提交年假申请，系统自动读取本人剩余年假；\n1-3 天年假：直属主管审批；\n4 天及以上年假：主管 + 部门经理两级审批；\n审批完成后自动扣除对应年假余额，同步考勤系统。",
+        "一、年休假享受对象\n在本公司连续工作服务 1 年以上的员工可享受带薪年休假。"
+      ],
+      "retrievedSources": [
+        "annual_leave_policy"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8982,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    },
+    {
+      "id": "annual-leave-two-years",
+      "question": "工作满两年，有多少天年假？",
+      "reference": "累计工作满1年不足3年，每年可享受5天带薪年假，因此工作满2年可享受5天年假。",
+      "expectedSources": [
+        "annual_leave_policy"
+      ],
+      "response": "根据知识库检索结果：二、年假核定标准 累计工作满 1 年不足 3 年，每年带薪年假 5 天； 员工年假管理办法 为了规范公司员工休息休假管理，维护员工的休息休假权利，充分调 动员工的工作积极性，提高工作效率，根据《中华人民共和国劳动法》、 《职工带薪年休假条例》和其他有关法律、法规的规定，结合公司实 际情况，制订本暂行办法。 1-3 天年假：直属主管审批；",
+      "retrievedContexts": [
+        "二、年假核定标准\n累计工作满 1 年不足 3 年，每年带薪年假 5 天；\n累计工作满 3 年不足 10 年，每年带薪年假 8 天；\n累计工作满 10 年及以上，每年带薪年假 12 天。\n三、年休假待遇",
+        "员工年假管理办法\n为了规范公司员工休息休假管理，维护员工的休息休假权利，充分调\n动员工的工作积极性，提高工作效率，根据《中华人民共和国劳动法》、\n《职工带薪年休假条例》和其他有关法律、法规的规定，结合公司实\n际情况，制订本暂行办法。",
+        "七、审批流程\n员工在平台提交年假申请，系统自动读取本人剩余年假；\n1-3 天年假：直属主管审批；\n4 天及以上年假：主管 + 部门经理两级审批；\n审批完成后自动扣除对应年假余额，同步考勤系统。",
+        "一、年休假享受对象\n在本公司连续工作服务 1 年以上的员工可享受带薪年休假。"
+      ],
+      "retrievedSources": [
+        "annual_leave_policy"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8335,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    },
+    {
+      "id": "leave-types",
+      "question": "公司有哪些请假类型？",
+      "reference": "公司请假类型包括年假、病假、事假、婚假、丧假、生育假和调休。",
+      "expectedSources": [
+        "attendance_process",
+        "annual_leave_policy"
+      ],
+      "response": "根据知识库中的假期分类，公司请假类型包括：年假、病假、事假、婚假、丧假、生育假、调休。具体条件和天数以对应制度条款为准。",
+      "retrievedContexts": [
+        "第四章 各类假期规定\n一、病假\n六、事假\n三、婚假\n四、丧假\n五、生育假\n二、调休\n员工年假管理办法"
+      ],
+      "retrievedSources": [
+        "annual_leave_policy",
+        "attendance_process"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9912,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    },
+    {
+      "id": "sick-leave-proof",
+      "question": "病假需要提交什么证明？",
+      "reference": "员工请病假必须提供南京市三级甲等及以上医院出具的病假证明。",
+      "expectedSources": [
+        "attendance_process"
+      ],
+      "response": "根据知识库检索结果：病假必须提供三级甲等及以上医院病假 证明。 凡请病假者必须出具 南京市三级甲等以上医院的病假证明，无病假证明或弄虚作假，开具虚假病假证 明的，一经查实按旷工或开除处理。",
+      "retrievedContexts": [
+        "1、因病不能上班而病休者，须请病假。病假必须提供三级甲等及以上医院病假\n\n证明。",
+        "1、员工因病请假属病假。病假应及时告之本部门负责人。凡请病假者必须出具\n南京市三级甲等以上医院的病假证明，无病假证明或弄虚作假，开具虚假病假证\n\n明的，一经查实按旷工或开除处理。"
+      ],
+      "retrievedSources": [
+        "attendance_process"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9122,
+        "context_precision": 0.5,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    },
+    {
+      "id": "salary-components",
+      "question": "工资由哪些部分组成？",
+      "reference": "员工薪资主要由基本工资、绩效工资、津贴补贴、奖金或业务提成、其他应发项目及个人扣款组成。",
+      "expectedSources": [
+        "salary_calc_rule"
+      ],
+      "response": "根据知识库检索结果：三、薪资构成 员工薪资主要由基本工资、绩效工资、津贴补贴、奖金或业务提成、其他应发项 目及个人扣款组成。",
+      "retrievedContexts": [
+        "三、薪资构成\n 员工薪资主要由基本工资、绩效工资、津贴补贴、奖金或业务提成、其他应发项\n目及个人扣款组成。"
+      ],
+      "retrievedSources": [
+        "salary_calc_rule"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8987,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    },
+    {
+      "id": "candidate-score-dimensions",
+      "question": "候选人面试评分包括哪些维度？",
+      "reference": "候选人评分包括学历或年级、技能匹配度、项目经验、实习经历和关键词覆盖五个维度。",
+      "expectedSources": [
+        "resume_interview_score"
+      ],
+      "response": "根据知识库检索结果：二、总分计算 序号 评分维度 权重占比 满分分值 维度说明 1 学历/年级 15% 15 分 评估院校层 次、学历等 级、专业匹配 度、学业成绩 2 技能匹配度 35% 35 分 核心权重，评 估候选人掌 握岗位所需 专业技能、工 具、技术栈的 匹配程度 3 项目经验 25% 25 分 评估经历相 关性、项目含 金量、个人贡 献、成果产出 4 实习经历 15...",
+      "retrievedContexts": [
+        "二、总分计算\n序号 评分维度 权重占比 满分分值 维度说明\n1 学历/年级 15% 15 分 评估院校层\n次、学历等\n级、专业匹配\n度、学业成绩\n2 技能匹配度 35% 35 分 核心权重，评\n估候选人掌\n握岗位所需\n专业技能、工\n具、技术栈的\n匹配程度\n3 项目经验 25% 25 分 评估经历相\n关性、项目含\n金量、个人贡\n献、成果产出\n\n4 实习经历 15% 15 分 评估实习经\n历、校园实\n践、学科竞\n赛、奖项证书\n等加分项\n5 关键词覆盖 10% 10 分 统计招聘 JD\n核心需求词\n汇在简历中\n的覆盖完整\n度，衡量简历\n与岗位需求\n贴合程度\n合计 100% 100 分 综合加权得\n分\n三、各维度详细评分细则"
+      ],
+      "retrievedSources": [
+        "resume_interview_score"
+      ],
+      "sourceHit": true,
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.76,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "scoreErrors": {}
+    }
+  ]
+}

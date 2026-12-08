@@ -1,0 +1,216 @@
+{
+  "completeness": "partial",
+  "deferred": [
+    {
+      "id": "deferred_frontend_backend_api_authorization",
+      "paths": [
+        "frontend/src/api.py",
+        "frontend/pages/3_Workflows.py"
+      ],
+      "reason": "Frontend object-access and approval API calls could not be validated server-side because corresponding backend endpoint implementations are absent from this repository.",
+      "surfaceIds": [
+        "surface_frontend_api_backends_absent"
+      ]
+    },
+    {
+      "id": "deferred_rag_loader_reachability",
+      "paths": [
+        "rag/",
+        "frontend/pages/4_File_Upload.py"
+      ],
+      "reason": "RAG loader path containment and resource-bound checks need follow-up once an upload/import path invokes the loader with user-controlled files.",
+      "surfaceIds": [
+        "surface_rag_loader_paths",
+        "surface_rag_resource_bounds"
+      ]
+    }
+  ],
+  "documentType": "codex-security.coverage",
+  "excludePaths": [],
+  "explicitExclusions": [],
+  "includePaths": [
+    "."
+  ],
+  "inventoryStrategy": "repository",
+  "mode": "repository",
+  "openQuestions": [
+    {
+      "followUpPrompt": "Run a scoped Codex Security scan on the backend API implementation for leave, approval, and agent chat endpoints once those files exist, focusing on object-level authorization and client-supplied identity.",
+      "question": "When backend API endpoints for leave, approvals, or agent chat are added, verify they ignore client-supplied user ids and authorize every object access server-side."
+    },
+    {
+      "followUpPrompt": "Run a scoped Codex Security scan on rag/ and the upload-to-RAG integration path, focusing on path traversal, parser resource exhaustion, and unsafe file type handling.",
+      "question": "Before wiring uploads into RAG loaders, validate path containment, file size limits, parser limits, and safe temporary storage."
+    }
+  ],
+  "scanId": "d709131d-8bbb-4a62-9b00-9ae024a50085",
+  "schemaVersion": "1.0",
+  "surfaces": [
+    {
+      "disposition": "reported",
+      "id": "surface_agent_salary_authz",
+      "label": "Agent workflow salary authorization",
+      "notes": "Client-provided role and user id reach salary authorization; reported as the salary data exposure finding.",
+      "receiptRefs": [
+        "artifacts/02_discovery/agent_workflow_file_review_report.md",
+        "artifacts/05_findings/CS-AW-001/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "authorization / sensitive HR data"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_agent_leave_balance",
+      "label": "Agent workflow leave-balance lookup",
+      "notes": "Client-provided user id is used as the leave-balance lookup key.",
+      "receiptRefs": [
+        "artifacts/02_discovery/agent_workflow_file_review_report.md",
+        "artifacts/05_findings/CS-AW-002/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "authorization / object access"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_agent_leave_create",
+      "label": "Agent workflow leave request creation",
+      "notes": "Client-provided user id is copied into the created leave request object.",
+      "receiptRefs": [
+        "artifacts/02_discovery/agent_workflow_file_review_report.md",
+        "artifacts/05_findings/CS-AW-003/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "authorization / state change"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_frontend_role_switch",
+      "label": "Frontend demo login and role switching",
+      "notes": "Frontend-controlled role switching was merged into the agent identity and deployment exposure findings.",
+      "receiptRefs": [
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/FE-FRONTEND-AUTH-001/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "authentication / authorization"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_frontend_global_data_pages",
+      "label": "Frontend workflow, upload, and dashboard data tables",
+      "notes": "Global mock HR/candidate datasets are rendered without role or object filtering.",
+      "receiptRefs": [
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/FE-FRONTEND-DATA-004/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "data exposure"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_ci_remote_shell",
+      "label": "GitLab remote SSH deploy command",
+      "notes": "Unquoted deployment variables enter the remote shell command.",
+      "receiptRefs": [
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/FR-CICD-001/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "CI/CD command injection"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_ci_registry_secret",
+      "label": "GitLab remote docker login secret handling",
+      "notes": "The deploy job uses `docker login -p` with the registry password, while build uses `--password-stdin`.",
+      "receiptRefs": [
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/FR-CICD-002/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "secret exposure"
+    },
+    {
+      "disposition": "reported",
+      "id": "surface_deployment_streamlit",
+      "label": "Docker and GitLab Streamlit deployment",
+      "notes": "Dockerfile, compose, and CI publish Streamlit on host port `8501`.",
+      "receiptRefs": [
+        "artifacts/02_discovery/finding_discovery_report.md",
+        "artifacts/05_findings/FR-CICD-003/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "public exposure / missing auth"
+    },
+    {
+      "disposition": "needs_follow_up",
+      "id": "surface_frontend_api_backends_absent",
+      "label": "Frontend API object-access calls",
+      "notes": "Frontend calls include user ids and approval actions, but corresponding backend endpoint implementations are absent from this repository.",
+      "receiptRefs": [
+        "artifacts/05_findings/FE-FRONTEND-BOLA-002/candidate_ledger.jsonl",
+        "artifacts/05_findings/FE-FRONTEND-AUTHZ-003/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "backend authorization"
+    },
+    {
+      "disposition": "needs_follow_up",
+      "id": "surface_rag_loader_paths",
+      "label": "RAG file loader and upload/import reachability",
+      "notes": "RAG loader helpers lack path containment, but reviewed upload pages only display metadata and do not feed attacker-controlled paths into the loader.",
+      "receiptRefs": [
+        "artifacts/05_findings/RAG-FILE-001/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "path traversal / file parsing"
+    },
+    {
+      "disposition": "needs_follow_up",
+      "id": "surface_rag_resource_bounds",
+      "label": "RAG parsing, chunking, and retrieval resource bounds",
+      "notes": "Unbounded parsing/splitting was observed but not reachable from an attacker-controlled upload/import path in the current app.",
+      "receiptRefs": [
+        "artifacts/05_findings/RAG-DOS-001/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "denial of service"
+    },
+    {
+      "disposition": "rejected",
+      "id": "surface_container_root_user",
+      "label": "Container default root user",
+      "notes": "No host mounts, docker socket, privileged mode, or capability additions were found, so root-in-container was treated as hardening rather than an independent vulnerability.",
+      "receiptRefs": [
+        "artifacts/05_findings/FR-CICD-004/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "container hardening"
+    },
+    {
+      "disposition": "rejected",
+      "id": "surface_dependency_locking",
+      "label": "Floating Python dependencies without hashes",
+      "notes": "Requirements are loosely pinned, but no VCS/URL/path dependency, extra package index, suspicious package, or concrete advisory evidence was present.",
+      "receiptRefs": [
+        "artifacts/05_findings/FR-CICD-005/candidate_ledger.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "supply chain hygiene"
+    },
+    {
+      "disposition": "no_issue_found",
+      "id": "surface_repository_worklist",
+      "label": "Repository source-like file worklist",
+      "notes": "The 38-row worklist was reviewed by focused workers; non-promoted rows were closed in the work ledger or candidate ledgers.",
+      "receiptRefs": [
+        "artifacts/02_discovery/rank_input.jsonl",
+        "artifacts/02_discovery/deep_review_input.jsonl",
+        "artifacts/02_discovery/work_ledger.jsonl",
+        "artifacts/02_discovery/raw_candidates.jsonl",
+        "artifacts/03_coverage/reviewed_surfaces.md"
+      ],
+      "riskArea": "coverage accounting"
+    }
+  ]
+}

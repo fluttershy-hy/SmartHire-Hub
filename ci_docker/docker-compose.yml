@@ -1,0 +1,22 @@
+name: zhiqi-yunshu
+
+services:
+  zhiqi-yunshu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zhiqi-yunshu:latest
+    container_name: zhiqi-yunshu
+    ports:
+      - "8501:8501"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped

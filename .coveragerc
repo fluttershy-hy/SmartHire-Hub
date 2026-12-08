@@ -1,0 +1,25 @@
+[run]
+branch = True
+include =
+    frontend/src/api_client.py
+    frontend/src/agent_api.py
+    frontend/src/state.py
+    agent_workflow/backend/agent/api.py
+    agent_workflow/backend/agent/llm_intent_classifier.py
+omit =
+    */test_*.py
+    */__init__.py
+
+[report]
+show_missing = True
+skip_covered = True
+fail_under = 60
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+
+[xml]
+output = coverage.xml
+
+[html]
+directory = htmlcov

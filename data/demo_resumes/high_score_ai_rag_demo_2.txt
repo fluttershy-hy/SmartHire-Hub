@@ -1,0 +1,33 @@
+【虚构演示数据，仅用于系统测试和课堂演示】
+
+姓名：顾思源
+求职目标：AI 应用实习生
+电话：13800001016
+邮箱：gu.siyuan.demo@example.com
+
+教育经历
+南京信息工程大学 数据科学与大数据技术 本科 2021.09-2025.06
+
+专业技能
+1. 熟练使用 Python、SQL、FastAPI、Pydantic、Pytest 和异步 API 开发。
+2. 熟悉 LangChain、LangGraph、RAG、Agent、向量检索、Chroma、文档切分与重排。
+3. 熟悉提示词约束、结构化输出、离线评测、来源引用和模型不可用时的降级处理。
+4. 使用过 Docker、Redis、Linux、Git 和 RESTful API。
+
+实习经历
+行远数据实验室 算法工程实习生 2024.07-2025.04
+- 参与客服知识库问答系统，负责 PDF 文档清洗、检索接口、SQL 元数据过滤和评测集维护。
+- 使用 Python、LangChain 和 Chroma 对比不同分块策略，记录召回率、拒答率和响应时间。
+
+项目经历
+多轮知识问答 Agent
+- 技术栈：Python、FastAPI、SQL、LangChain、LangGraph、RAG、Chroma、Redis、Pytest、Docker。
+- 使用 LangGraph 编排问题分类、检索、工具调用和答案生成，并通过结构化输出保留来源片段。
+- 实现文档切分、向量索引更新、关键词召回和重排；在固定问题集上将 Top-5 命中率提升至 86%。
+- 为空问题、无关问题、索引失败和模型超时设计安全降级路径，并使用 Pytest 维护离线回归。
+
+科研实践
+参与信息检索课程实验，使用 Python 和 SQL 分析查询改写对召回质量的影响，完成可复现实验报告。
+
+个人总结
+具备 AI 应用与 RAG 项目实践，能够在检索证据、Agent 流程、评测指标和异常处理之间建立可验证的工程闭环。

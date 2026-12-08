@@ -1,0 +1,41 @@
+name: zhiqi-yunshu
+
+services:
+  zhiqi-yunshu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zhiqi-yunshu:latest
+    container_name: zhiqi-yunshu
+    ports:
+      - "8501:8501"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  resume-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zhiqi-yunshu:latest
+    container_name: zhiqi-yunshu-resume-agent
+    command: ["uvicorn", "agent_workflow.backend.agent.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

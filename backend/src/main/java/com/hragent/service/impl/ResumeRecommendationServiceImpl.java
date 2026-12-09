@@ -56,19 +56,28 @@ public class ResumeRecommendationServiceImpl implements ResumeRecommendationServ
 
     @Override
     public ResumeRecommendation generateAndSave(Long candidateId) {
+        if (findScore(candidateId) == null) resumeScoreService.calculateAndSave(candidateId);
+        return saveExplanation(candidateId, prepareExplanation(candidateId));
+    }
+
+    @Override
+    public ResumeExplainResultDTO prepareExplanation(Long candidateId) {
         Candidate candidate = requireCandidate(candidateId);
         RecruitJob job = requireJob(candidate.getJobId());
         ResumeProfile profile = findProfile(candidateId);
         // Sprint2 Review FIX-01: recommendation must be based on parsed resume evidence.
         if (profile == null) throw new IllegalStateException("Resume profile must be parsed before recommendation");
 
-        ResumeScore score = resumeScoreMapper.selectOne(
-        new QueryWrapper<ResumeScore>().eq("candidate_id", candidateId)
-);
-// Sprint2 Review FIX-01：评分不存在时自动计算，避免推荐接口依赖前端固定调用顺序。
-if (score == null) {
-    score = resumeScoreService.calculateAndSave(candidateId);
-}
+        ResumeScore score = findScore(candidateId);
+        if (score == null) throw new IllegalStateException("Resume score must be saved before explanation");
+        return requestExplanation(candidate, job, profile, score);
+    }
+
+    @Override
+    public ResumeRecommendation saveExplanation(Long candidateId, ResumeExplainResultDTO explanation) {
+        Candidate candidate = requireCandidate(candidateId);
+        RecruitJob job = requireJob(candidate.getJobId());
+        validateExplanation(candidateId, explanation);
 
         ResumeRecommendation recommendation = findRecommendation(candidateId);
         if (recommendation == null) {
@@ -76,7 +85,6 @@ if (score == null) {
             recommendation.setCandidateId(candidateId);
             recommendation.setJobId(job.getId());
         }
-        ResumeExplainResultDTO explanation = requestExplanation(candidate, job, profile, score);
         recommendation.setRecommendationReason(explanation.getRecommendationReason());
         recommendation.setRiskNotesJson(toJson(explanation.getRiskNotes()));
         recommendation.setInterviewSuggestionsJson(toJson(explanation.getInterviewSuggestions()));

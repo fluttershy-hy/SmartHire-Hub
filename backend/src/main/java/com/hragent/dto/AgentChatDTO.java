@@ -12,7 +12,7 @@ public class AgentChatDTO {
 
     private String message;
 
-    /** Current UI role; used by the Agent for a visible permission decision. */
+    /** Rebound by AgentController to the verified JWT role; client values are not trusted. */
     private String userRole;
 
     /** Compact conversation history supplied by the UI for multi-turn context. */

@@ -4,7 +4,7 @@ import com.hragent.dto.AgentChatDTO;
 import com.hragent.dto.PolicyQueryResultDTO;
 import com.hragent.mapper.CandidateMapper;
 import com.hragent.mapper.InterviewRoomMapper;
-import com.hragent.mapper.InterviewScheduleMapper;
+import com.hragent.service.InterviewScheduleService;
 import com.hragent.mapper.RecruitJobMapper;
 import com.hragent.mapper.SysUserMapper;
 import com.hragent.service.LeaveService;
@@ -93,7 +93,7 @@ class AgentKnowledgeRoutingTests {
                 mock(ResumeRecommendationService.class),
                 mock(SysUserMapper.class),
                 mock(InterviewRoomMapper.class),
-                mock(InterviewScheduleMapper.class),
+                mock(InterviewScheduleService.class),
                 mock(RecruitmentIntentClassifier.class)
         );
     }

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.hragent.dto.AgentChatDTO;
 import com.hragent.dto.LeaveCreateDTO;
 import com.hragent.dto.PolicyQueryResultDTO;
+import com.hragent.dto.InterviewScheduleCreateDTO;
 import com.hragent.entity.Candidate;
 import com.hragent.entity.InterviewRoom;
 import com.hragent.entity.InterviewSchedule;
@@ -14,7 +15,6 @@ import com.hragent.entity.ResumeScore;
 import com.hragent.entity.SysUser;
 import com.hragent.mapper.CandidateMapper;
 import com.hragent.mapper.InterviewRoomMapper;
-import com.hragent.mapper.InterviewScheduleMapper;
 import com.hragent.mapper.RecruitJobMapper;
 import com.hragent.mapper.SysUserMapper;
 import com.hragent.service.AgentService;
@@ -24,10 +24,10 @@ import com.hragent.service.ResumeProfileService;
 import com.hragent.service.ResumeRecommendationService;
 import com.hragent.service.ResumeScoreService;
 import com.hragent.service.RecruitmentIntentClassifier;
+import com.hragent.service.InterviewScheduleService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,14 +49,14 @@ public class AgentServiceImpl implements AgentService {
     private final ResumeRecommendationService recommendationService;
     private final SysUserMapper userMapper;
     private final InterviewRoomMapper roomMapper;
-    private final InterviewScheduleMapper scheduleMapper;
+    private final InterviewScheduleService interviewScheduleService;
     private final RecruitmentIntentClassifier intentClassifier;
 
     public AgentServiceImpl(LeaveService leaveService, PolicyAgentClient policyAgentClient, CandidateMapper candidateMapper,
                             RecruitJobMapper jobMapper, ResumeProfileService profileService,
                             ResumeScoreService scoreService, ResumeRecommendationService recommendationService,
                             SysUserMapper userMapper, InterviewRoomMapper roomMapper,
-                            InterviewScheduleMapper scheduleMapper, RecruitmentIntentClassifier intentClassifier) {
+                            InterviewScheduleService interviewScheduleService, RecruitmentIntentClassifier intentClassifier) {
         this.leaveService = leaveService;
         this.policyAgentClient = policyAgentClient;
         this.candidateMapper = candidateMapper;
@@ -66,7 +66,7 @@ public class AgentServiceImpl implements AgentService {
         this.recommendationService = recommendationService;
         this.userMapper = userMapper;
         this.roomMapper = roomMapper;
-        this.scheduleMapper = scheduleMapper;
+        this.interviewScheduleService = interviewScheduleService;
         this.intentClassifier = intentClassifier;
     }
 
@@ -78,12 +78,14 @@ public class AgentServiceImpl implements AgentService {
 
         Map<String, Object> result = baseResult(request, message);
         if ("interview_schedule".equals(String.valueOf((request.getPendingContext() == null ? Map.of() : request.getPendingContext()).get("workflow")))) {
+            requireIntentPermission(request, "interview_schedule");
             return collectScheduleSlots(request, message, result);
         }
         if (isExplicitLeaveApplication(message)) return applyLeave(request, message, result);
         if (isDocumentKnowledgeQuestion(message)) return queryKnowledge(message, result);
         String intent = intentClassifier.classify(message);
         if (intent == null) intent = fallbackIntent(message);
+        requireIntentPermission(request, intent);
         if ("leave_apply".equals(intent)) return applyLeave(request, message, result);
         if ("recruitment_report".equals(intent)) return recruitmentReport(result);
         if ("interview_question".equals(intent)) return interviewQuestions(message, result);
@@ -102,6 +104,19 @@ public class AgentServiceImpl implements AgentService {
         result.put("toolCalls", List.of());
         result.put("toolResults", List.of());
         return result;
+    }
+
+    /** Tool authorization is enforced even when a caller supplies a pending workflow. */
+    private void requireIntentPermission(AgentChatDTO request, String intent) {
+        String role = request.getUserRole() == null ? "employee" : request.getUserRole().toLowerCase(java.util.Locale.ROOT);
+        boolean recruiter = "hr".equals(role) || "admin".equals(role);
+        if (List.of("interview_question", "interview_schedule", "candidate_summary", "candidate_ranking", "jd_lookup").contains(intent)
+                && !recruiter) {
+            throw new SecurityException("当前账号无权使用招聘工具。");
+        }
+        if ("recruitment_report".equals(intent) && !recruiter && !"manager".equals(role)) {
+            throw new SecurityException("当前账号无权查看招聘报表。");
+        }
     }
 
     private String fallbackIntent(String message) {
@@ -261,22 +276,15 @@ public class AgentServiceImpl implements AgentService {
 
         LocalDate interviewDate = LocalDate.parse(String.valueOf(slots.get("interviewDate")));
         LocalTime startTime = LocalTime.parse(String.valueOf(slots.get("startTime")));
-        if (hasScheduleConflict(candidate.getId(), interviewer.getId(), room.getId(), interviewDate, startTime, startTime.plusMinutes(60))) {
-            throw new IllegalArgumentException("The candidate, interviewer, or room already has an overlapping interview");
-        }
-        InterviewSchedule schedule = new InterviewSchedule();
-        schedule.setCandidateId(candidate.getId());
-        schedule.setJobId(candidate.getJobId());
-        schedule.setInterviewerId(interviewer.getId());
-        schedule.setRoomId(room.getId());
-        schedule.setInterviewDate(interviewDate);
-        schedule.setStartTime(startTime);
-        schedule.setEndTime(startTime.plusMinutes(60));
-        schedule.setDurationMinutes(60);
-        schedule.setStatus("SCHEDULED");
-        schedule.setCreatedTime(LocalDateTime.now());
-        schedule.setUpdatedTime(LocalDateTime.now());
-        scheduleMapper.insert(schedule);
+        InterviewScheduleCreateDTO input = new InterviewScheduleCreateDTO();
+        input.setCandidateId(candidate.getId());
+        input.setJobId(candidate.getJobId());
+        input.setInterviewerId(interviewer.getId());
+        input.setRoomId(room.getId());
+        input.setInterviewDate(interviewDate);
+        input.setStartTime(startTime);
+        input.setDurationMinutes(60);
+        InterviewSchedule schedule = interviewScheduleService.createSchedule(input);
 
         Map<String, Object> payload = Map.of("scheduleId", schedule.getId(), "candidateName", candidate.getName(),
                 "targetPosition", jobTitle(candidate.getJobId()), "interviewTime", interviewDate + " " + startTime,
@@ -367,14 +375,6 @@ public class AgentServiceImpl implements AgentService {
         }
         Long id = asLong(slots.get("roomId"));
         return id == null ? null : roomMapper.selectById(id);
-    }
-
-    private boolean hasScheduleConflict(Long candidateId, Long interviewerId, Long roomId, LocalDate date, LocalTime start, LocalTime end) {
-        List<InterviewSchedule> schedules = scheduleMapper.selectList(new QueryWrapper<InterviewSchedule>()
-                .eq("interview_date", date).eq("status", "SCHEDULED"));
-        return schedules.stream().anyMatch(item -> (candidateId.equals(item.getCandidateId())
-                || interviewerId.equals(item.getInterviewerId()) || roomId.equals(item.getRoomId()))
-                && start.isBefore(item.getEndTime()) && end.isAfter(item.getStartTime()));
     }
 
     private Long asLong(Object value) {

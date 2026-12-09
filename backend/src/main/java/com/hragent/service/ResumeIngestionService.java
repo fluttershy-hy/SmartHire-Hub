@@ -78,6 +78,16 @@ public class ResumeIngestionService {
                 profile, score, recommendation);
     }
 
+    /** Reads committed stage results without calling an Agent or recomputing a score. */
+    public Map<String, Object> readProcessingResult(Long candidateId, String fileName, String sourceChannel, String receiver) {
+        Candidate candidate = candidateService.getCandidateById(candidateId);
+        RecruitJob job = jobMapper.selectById(candidate.getJobId());
+        if (job == null) throw new IllegalArgumentException("岗位不存在");
+        return buildProcessingResult(candidate, job, fileName, sourceChannel, receiver,
+                profileService.getByCandidateId(candidateId), scoreService.getByCandidateId(candidateId),
+                recommendationService.getByCandidateId(candidateId));
+    }
+
     private Map<String, Object> buildProcessingResult(Candidate candidate, RecruitJob job, String fileName,
                                                        String sourceChannel, String receiver, ResumeProfile profile,
                                                        ResumeScore score, ResumeRecommendation recommendation) {

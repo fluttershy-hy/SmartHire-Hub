@@ -41,6 +41,11 @@ public class ResumeProfileServiceImpl implements ResumeProfileService {
 
     @Override
     public ResumeProfile parseAndSave(Long candidateId) {
+        return saveParsed(candidateId, prepareParse(candidateId));
+    }
+
+    @Override
+    public ResumeParseResultDTO prepareParse(Long candidateId) {
         if (candidateId == null) {
             throw new RuntimeException("候选人ID不能为空");
         }
@@ -69,6 +74,12 @@ public class ResumeProfileServiceImpl implements ResumeProfileService {
 
         ResumeParseResultDTO resultDTO = parseResume(requestDTO);
 
+        validateResult(candidateId, resultDTO);
+        return resultDTO;
+    }
+
+    private void validateResult(Long candidateId, ResumeParseResultDTO resultDTO) {
+
         if (resultDTO == null) {
             throw new RuntimeException("Agent 返回结果为空");
         }
@@ -77,6 +88,13 @@ public class ResumeProfileServiceImpl implements ResumeProfileService {
                 || !resultDTO.getCandidateId().equals(candidateId)) {
             throw new RuntimeException("Agent 返回的候选人ID不一致");
         }
+    }
+
+    @Override
+    public ResumeProfile saveParsed(Long candidateId, ResumeParseResultDTO resultDTO) {
+        validateResult(candidateId, resultDTO);
+        Candidate candidate = candidateMapper.selectById(candidateId);
+        if (candidate == null) throw new IllegalArgumentException("候选人不存在");
 
         updateCandidateContact(candidate, resultDTO);
 

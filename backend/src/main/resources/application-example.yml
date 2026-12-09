@@ -3,6 +3,10 @@ server:
   address: 0.0.0.0
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   datasource:
     url: jdbc:mysql://localhost:3306/hr_agent?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
@@ -27,3 +31,21 @@ recruitment-agent:
 
 policy-agent:
   query-url: http://localhost:8000/agent/policy/query
+
+# Apply backend/db/migrations/V001__resume_processing_tasks.sql before enabling.
+# Existing synchronous upload remains available. Enable to expose /api/resume/tasks.
+resume:
+  tasks:
+    enabled: false
+    poll-delay-ms: 1000
+    batch-size: 4
+    lease-seconds: 90
+    max-attempts: 3
+    retry-base-seconds: 2
+    max-retry-seconds: 60
+    max-file-bytes: 5242880
+
+agent:
+  http:
+    connect-timeout-ms: 2000
+    read-timeout-ms: 20000

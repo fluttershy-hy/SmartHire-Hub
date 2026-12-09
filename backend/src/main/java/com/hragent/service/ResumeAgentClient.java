@@ -36,7 +36,7 @@ public class ResumeAgentClient {
         try {
             return restTemplate.postForObject(explainUrl, requestDTO, ResumeExplainResultDTO.class);
         } catch (Exception e) {
-            throw new RuntimeException("推荐理由 Agent 调用失败：" + e.getMessage());
+            throw new IllegalStateException("推荐服务暂不可用，请稍后重试", e);
         }
     }
 }

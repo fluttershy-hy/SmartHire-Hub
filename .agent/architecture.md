@@ -9,7 +9,7 @@
   -> Streamlit 前端
   -> frontend/src/api.py
   -> Spring Boot 后端 / Python Agent
-  -> MySQL / RAG / Agent 工具
+  -> MySQL / Redis 读缓存 / RAG / Agent 工具
   -> 结构化结果
   -> 前端展示
 ```

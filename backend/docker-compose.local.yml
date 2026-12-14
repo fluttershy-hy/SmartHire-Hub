@@ -1,0 +1,39 @@
+name: smarthire-local
+
+services:
+  mysql:
+    image: mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    ports:
+      - "127.0.0.1:${LOCAL_MYSQL_PORT:-13306}:3306"
+    environment:
+      MYSQL_DATABASE: hr_agent
+      MYSQL_USER: smarthire
+      MYSQL_PASSWORD: ${LOCAL_MYSQL_PASSWORD:?Set LOCAL_MYSQL_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/hr_agent_mysql.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./mysql-local.cnf:/etc/mysql/conf.d/hr-local.cnf:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysqladmin --protocol=tcp -h127.0.0.1 -u"$$MYSQL_USER" ping --silent']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  recruitment-cache:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    ports:
+      - "127.0.0.1:${LOCAL_REDIS_PORT:-16380}:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 128mb --maxmemory-policy allkeys-lru']
+    healthcheck:
+      test: ["CMD-SHELL", 'test "$$(REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli --raw ping)" = PONG']
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  mysql-data:

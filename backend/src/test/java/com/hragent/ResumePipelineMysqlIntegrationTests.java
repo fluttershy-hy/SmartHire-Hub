@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Run with RUN_MYSQL_INTEGRATION_TESTS=true and the normal SPRING_DATASOURCE_*
  * variables. The test transaction is rolled back automatically.
  */
-@SpringBootTest
+@SpringBootTest(properties="resume.tasks.worker-enabled=false")
 @Transactional
 @EnabledIfEnvironmentVariable(named = "RUN_MYSQL_INTEGRATION_TESTS", matches = "true")
 class ResumePipelineMysqlIntegrationTests {

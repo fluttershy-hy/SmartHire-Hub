@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -32,10 +31,9 @@ import java.util.List;
 public class InterviewServiceImpl implements InterviewService {
 
     private static final String SCHEDULED = "SCHEDULED";
-    private static final String CANCELED = "CANCELED";
     private static final String FINISHED = "FINISHED";
-    private static final int SLOT_STEP_MINUTES = 30;
 
+    private final com.hragent.service.InterviewScheduleService scheduling;
     private final InterviewRoomMapper roomMapper;
     private final InterviewerAvailabilityMapper availabilityMapper;
     private final InterviewScheduleMapper scheduleMapper;
@@ -126,88 +124,37 @@ public class InterviewServiceImpl implements InterviewService {
     }
 
     @Override
-    @Transactional
     public InterviewSchedule createManualSchedule(ManualInterviewScheduleRequest request) {
         validateManualRequest(request);
         Candidate candidate = requireCandidate(request.getCandidateId());
-        requireInterviewer(request.getInterviewerId());
-        requireRoom(request.getRoomId());
-        ensureNoConflict(request.getCandidateId(), request.getInterviewerId(), request.getRoomId(),
-                request.getInterviewDate(), request.getStartTime(), request.getEndTime());
-
-        InterviewSchedule schedule = new InterviewSchedule();
-        schedule.setCandidateId(candidate.getId());
-        schedule.setJobId(candidate.getJobId());
-        schedule.setInterviewerId(request.getInterviewerId());
-        schedule.setRoomId(request.getRoomId());
-        schedule.setInterviewDate(request.getInterviewDate());
-        schedule.setStartTime(request.getStartTime());
-        schedule.setEndTime(request.getEndTime());
-        schedule.setDurationMinutes((int) Duration.between(request.getStartTime(), request.getEndTime()).toMinutes());
-        schedule.setStatus(SCHEDULED);
-        scheduleMapper.insert(schedule);
-        return schedule;
+        com.hragent.dto.InterviewScheduleCreateDTO dto = new com.hragent.dto.InterviewScheduleCreateDTO();
+        dto.setCandidateId(candidate.getId());
+        dto.setJobId(candidate.getJobId());
+        dto.setInterviewerId(request.getInterviewerId());
+        dto.setRoomId(request.getRoomId());
+        dto.setInterviewDate(request.getInterviewDate());
+        dto.setStartTime(request.getStartTime());
+        dto.setDurationMinutes((int)Duration.between(request.getStartTime(), request.getEndTime()).toMinutes());
+        dto.setIdempotencyKey(request.getIdempotencyKey());
+        return scheduling.createSchedule(dto);
     }
 
     @Override
-    @Transactional
     public InterviewSchedule createAutoSchedule(AutoInterviewScheduleRequest request) {
         validateAutoRequest(request);
         Candidate candidate = requireCandidate(request.getCandidateId());
-        requireInterviewer(request.getInterviewerId());
-
-        LocalTime candidateStart = request.getCandidateAvailableStartTime() == null
-                ? LocalTime.of(9, 0) : request.getCandidateAvailableStartTime();
-        LocalTime candidateEnd = request.getCandidateAvailableEndTime() == null
-                ? LocalTime.of(18, 0) : request.getCandidateAvailableEndTime();
-
-        List<InterviewerAvailability> availabilities = availabilityMapper.selectList(
-                new LambdaQueryWrapper<InterviewerAvailability>()
-                        .eq(InterviewerAvailability::getInterviewerId, request.getInterviewerId())
-                        .ge(InterviewerAvailability::getAvailableDate, request.getEarliestDate())
-                        .le(InterviewerAvailability::getAvailableDate, request.getLatestDate()));
-        availabilities.sort(Comparator.comparing(InterviewerAvailability::getAvailableDate)
-                .thenComparing(InterviewerAvailability::getStartTime));
-
-        List<InterviewRoom> rooms = listRooms();
-        if (rooms.isEmpty()) throw new BusinessException("没有可用会议室");
-
-        /*
-         * 学校禁飞区：面试排期约束满足算法。
-         * 必须本人逐行理解：求时间交集、枚举候选时间、检查三类冲突、选择最早可行解。
-         */
-        for (InterviewerAvailability availability : availabilities) {
-            LocalTime intersectionStart = maxTime(availability.getStartTime(), candidateStart);
-            LocalTime intersectionEnd = minTime(availability.getEndTime(), candidateEnd);
-            LocalTime slotStart = intersectionStart;
-            LocalTime slotEnd = slotStart.plusMinutes(request.getDurationMinutes());
-
-            while (!slotEnd.isAfter(intersectionEnd)) {
-                boolean peopleFree = !hasCandidateConflict(candidate.getId(), availability.getAvailableDate(), slotStart, slotEnd)
-                        && !hasInterviewerConflict(request.getInterviewerId(), availability.getAvailableDate(), slotStart, slotEnd);
-                if (peopleFree) {
-                    for (InterviewRoom room : rooms) {
-                        if (!hasRoomConflict(room.getId(), availability.getAvailableDate(), slotStart, slotEnd)) {
-                            InterviewSchedule schedule = new InterviewSchedule();
-                            schedule.setCandidateId(candidate.getId());
-                            schedule.setJobId(candidate.getJobId());
-                            schedule.setInterviewerId(request.getInterviewerId());
-                            schedule.setRoomId(room.getId());
-                            schedule.setInterviewDate(availability.getAvailableDate());
-                            schedule.setStartTime(slotStart);
-                            schedule.setEndTime(slotEnd);
-                            schedule.setDurationMinutes(request.getDurationMinutes());
-                            schedule.setStatus(SCHEDULED);
-                            scheduleMapper.insert(schedule);
-                            return schedule;
-                        }
-                    }
-                }
-                slotStart = slotStart.plusMinutes(SLOT_STEP_MINUTES);
-                slotEnd = slotStart.plusMinutes(request.getDurationMinutes());
-            }
-        }
-        throw new BusinessException("指定日期范围内没有满足约束的面试时间");
+        com.hragent.dto.InterviewAutoScheduleDTO dto = new com.hragent.dto.InterviewAutoScheduleDTO();
+        dto.setCandidateId(candidate.getId());
+        dto.setJobId(candidate.getJobId());
+        dto.setInterviewerIds(List.of(request.getInterviewerId()));
+        dto.setRoomIds(listRooms().stream().map(InterviewRoom::getId).toList());
+        dto.setDurationMinutes(request.getDurationMinutes());
+        dto.setEarliestDate(request.getEarliestDate());
+        dto.setLatestDate(request.getLatestDate());
+        dto.setAvailableStartTime(request.getCandidateAvailableStartTime());
+        dto.setAvailableEndTime(request.getCandidateAvailableEndTime());
+        dto.setIdempotencyKey(request.getIdempotencyKey());
+        return scheduling.autoSchedule(dto);
     }
 
     @Override
@@ -240,19 +187,17 @@ public class InterviewServiceImpl implements InterviewService {
 
     @Override
     public InterviewSchedule cancelSchedule(Long id) {
-        InterviewSchedule schedule = requireSchedule(id);
-        if (!SCHEDULED.equals(schedule.getStatus())) throw new BusinessException("只有已安排的面试可以取消");
-        schedule.setStatus(CANCELED);
-        scheduleMapper.updateById(schedule);
-        return schedule;
+        return scheduling.cancelSchedule(id);
     }
 
     @Override
     public InterviewSchedule finishSchedule(Long id) {
         InterviewSchedule schedule = requireSchedule(id);
         if (!SCHEDULED.equals(schedule.getStatus())) throw new BusinessException("只有已安排的面试可以标记完成");
+        int updated = scheduleMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<InterviewSchedule>()
+                .eq("id", id).eq("status", SCHEDULED).set("status", FINISHED));
+        if (updated != 1) throw new BusinessException("排期状态已变更");
         schedule.setStatus(FINISHED);
-        scheduleMapper.updateById(schedule);
         return schedule;
     }
 
@@ -318,39 +263,6 @@ public class InterviewServiceImpl implements InterviewService {
         availability.setEndTime(request.getEndTime());
     }
 
-    private void ensureNoConflict(Long candidateId, Long interviewerId, Long roomId,
-                                  LocalDate date, LocalTime start, LocalTime end) {
-        if (hasCandidateConflict(candidateId, date, start, end))
-            throw new BusinessException("候选人在该时间段已有面试安排");
-        if (hasInterviewerConflict(interviewerId, date, start, end))
-            throw new BusinessException("面试官在该时间段已有面试安排");
-        if (hasRoomConflict(roomId, date, start, end))
-            throw new BusinessException("会议室在该时间段已被占用");
-    }
-
-    private boolean hasCandidateConflict(Long id, LocalDate date, LocalTime start, LocalTime end) {
-        return scheduleMapper.selectCount(baseConflict(date, start, end)
-                .eq(InterviewSchedule::getCandidateId, id)) > 0;
-    }
-
-    private boolean hasInterviewerConflict(Long id, LocalDate date, LocalTime start, LocalTime end) {
-        return scheduleMapper.selectCount(baseConflict(date, start, end)
-                .eq(InterviewSchedule::getInterviewerId, id)) > 0;
-    }
-
-    private boolean hasRoomConflict(Long id, LocalDate date, LocalTime start, LocalTime end) {
-        return scheduleMapper.selectCount(baseConflict(date, start, end)
-                .eq(InterviewSchedule::getRoomId, id)) > 0;
-    }
-
-    private LambdaQueryWrapper<InterviewSchedule> baseConflict(LocalDate date, LocalTime start, LocalTime end) {
-        return new LambdaQueryWrapper<InterviewSchedule>()
-                .eq(InterviewSchedule::getInterviewDate, date)
-                .eq(InterviewSchedule::getStatus, SCHEDULED)
-                .lt(InterviewSchedule::getStartTime, end)
-                .gt(InterviewSchedule::getEndTime, start);
-    }
-
     private Candidate requireCandidate(Long id) {
         Candidate candidate = candidateMapper.selectById(id);
         if (candidate == null) throw new BusinessException("候选人不存在");
@@ -385,6 +297,4 @@ public class InterviewServiceImpl implements InterviewService {
         return schedule;
     }
 
-    private LocalTime maxTime(LocalTime a, LocalTime b) { return a.isAfter(b) ? a : b; }
-    private LocalTime minTime(LocalTime a, LocalTime b) { return a.isBefore(b) ? a : b; }
 }

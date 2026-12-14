@@ -1,5 +1,7 @@
 package com.hragent.service.impl;
 
+import com.hragent.cache.RecruitmentReadCache;
+import com.hragent.cache.RecruitmentReadCache.Region;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,18 +25,23 @@ import java.util.Set;
 
 @Service
 public class ResumeScoreServiceImpl implements ResumeScoreService {
+    private final com.hragent.resume.tasks.ResumeVersionGuard versionGuard;
+
 
     private final CandidateMapper candidateMapper;
     private final RecruitJobMapper recruitJobMapper;
     private final ResumeProfileMapper resumeProfileMapper;
     private final ResumeScoreMapper resumeScoreMapper;
     private final ObjectMapper objectMapper;
+    private final RecruitmentReadCache cache;
 
     public ResumeScoreServiceImpl(CandidateMapper candidateMapper,
                                   RecruitJobMapper recruitJobMapper,
                                   ResumeProfileMapper resumeProfileMapper,
                                   ResumeScoreMapper resumeScoreMapper,
-                                  ObjectMapper objectMapper) {
+                                  ObjectMapper objectMapper, com.hragent.resume.tasks.ResumeVersionGuard versionGuard, RecruitmentReadCache cache) {
+        this.cache=cache;
+        this.versionGuard = versionGuard;
         this.candidateMapper = candidateMapper;
         this.recruitJobMapper = recruitJobMapper;
         this.resumeProfileMapper = resumeProfileMapper;
@@ -43,10 +50,13 @@ public class ResumeScoreServiceImpl implements ResumeScoreService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public ResumeScore calculateAndSave(Long candidateId) {
         if (candidateId == null) {
             throw new RuntimeException("候选人ID不能为空");
         }
+        versionGuard.requirePublished(candidateId);
+
 
         Candidate candidate = candidateMapper.selectById(candidateId);
         if (candidate == null) {
@@ -63,6 +73,19 @@ public class ResumeScoreServiceImpl implements ResumeScoreService {
             throw new RuntimeException("请先调用 Agent 解析简历，再进行评分");
         }
 
+        ResumeScore score = calculate(candidate, job, profile);
+        ResumeScore existing = findScoreByCandidateId(candidateId);
+        if (existing == null) resumeScoreMapper.insert(score);
+        else {
+            score.setId(existing.getId());
+            resumeScoreMapper.updateById(score);
+        }
+        cache.invalidateAfterCommit(Region.DASHBOARD);
+        return score;
+    }
+
+    @Override
+    public ResumeScore calculate(Candidate candidate, RecruitJob job, ResumeProfile profile) {
         List<String> requiredSkills = readStringList(job.getRequiredSkills());
         List<String> preferredSkills = readStringList(job.getPreferredSkills());
 
@@ -104,14 +127,9 @@ public class ResumeScoreServiceImpl implements ResumeScoreService {
                 - deductionScore;
 
         finalScore = clamp(finalScore, 0, 100);
-        // Sprint2 Review FIX-02: update an existing score instead of inserting a duplicate.
-        ResumeScore score = findScoreByCandidateId(candidateId);
-        if (score == null) {
-            score = new ResumeScore();
-            score.setCandidateId(candidateId);
-            score.setJobId(candidate.getJobId());
-        }
-
+        ResumeScore score = new ResumeScore();
+        score.setCandidateId(candidate.getId());
+        score.setJobId(job.getId());
         score.setSkillScore(skillScore);
         score.setProjectScore(projectScore);
         score.setExperienceScore(experienceScore);
@@ -121,12 +139,7 @@ public class ResumeScoreServiceImpl implements ResumeScoreService {
         score.setFinalScore(finalScore);
         score.setScreeningStatus(getScreeningStatus(finalScore));
 
-        if (score.getId() == null) {
-            resumeScoreMapper.insert(score);
-        } else {
-            resumeScoreMapper.updateById(score);
-        }
-
+        cache.invalidateAfterCommit(Region.DASHBOARD);
         return score;
     }
 
@@ -141,6 +154,7 @@ public class ResumeScoreServiceImpl implements ResumeScoreService {
             throw new RuntimeException("该候选人还没有评分结果");
         }
 
+        cache.invalidateAfterCommit(Region.DASHBOARD);
         return score;
     }
 

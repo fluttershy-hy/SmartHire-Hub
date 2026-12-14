@@ -48,6 +48,7 @@ _USER_SCOPED_SESSION_PREFIXES = (
     "last_",
     "leave_",
     "question_",
+    "resume_",
     "talent_pool_",
     "workflow_",
 )
@@ -244,6 +245,7 @@ def init_session_state() -> None:
         st.session_state.chat_messages = initial_chat_messages()
     if "agent_pending_context" not in st.session_state:
         st.session_state.agent_pending_context = {}
+        st.session_state["agent_approval"] = None
     if "agent_last_state" not in st.session_state:
         st.session_state.agent_last_state = {}
 

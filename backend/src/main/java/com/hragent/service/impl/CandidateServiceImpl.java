@@ -1,5 +1,7 @@
 package com.hragent.service.impl;
 
+import com.hragent.cache.RecruitmentReadCache;
+import com.hragent.cache.RecruitmentReadCache.Region;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.hragent.dto.CandidateCreateDTO;
 import com.hragent.entity.Candidate;
@@ -15,10 +17,12 @@ import java.util.List;
 public class CandidateServiceImpl implements CandidateService {
 
     private final CandidateMapper candidateMapper;
+    private final RecruitmentReadCache cache;
     private final RecruitJobMapper recruitJobMapper;
 
     public CandidateServiceImpl(CandidateMapper candidateMapper,
-                                RecruitJobMapper recruitJobMapper) {
+                                RecruitJobMapper recruitJobMapper, RecruitmentReadCache cache) {
+        this.cache=cache;
         this.candidateMapper = candidateMapper;
         this.recruitJobMapper = recruitJobMapper;
     }
@@ -57,6 +61,7 @@ public class CandidateServiceImpl implements CandidateService {
         candidate.setRawResumeText(dto.getRawResumeText());
 
         candidateMapper.insert(candidate);
+        cache.invalidateAfterCommit(Region.DASHBOARD);
 
         return candidate;
     }

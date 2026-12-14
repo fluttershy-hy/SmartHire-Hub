@@ -83,7 +83,7 @@ class AgentKnowledgeRoutingTests {
     }
 
     private AgentServiceImpl service(PolicyAgentClient policyClient) {
-        return new AgentServiceImpl(
+        AgentServiceImpl service = new AgentServiceImpl(
                 mock(LeaveService.class),
                 policyClient,
                 mock(CandidateMapper.class),
@@ -93,9 +93,21 @@ class AgentKnowledgeRoutingTests {
                 mock(ResumeRecommendationService.class),
                 mock(SysUserMapper.class),
                 mock(InterviewRoomMapper.class),
-                mock(InterviewScheduleMapper.class),
                 mock(RecruitmentIntentClassifier.class)
         );
+        com.hragent.tools.ToolExecutor tools = mock(com.hragent.tools.ToolExecutor.class);
+        java.util.Map<String, java.util.function.Function<java.util.Map<String,Object>,java.util.Map<String,Object>>> handlers = new java.util.HashMap<>();
+        org.mockito.Mockito.doAnswer(call -> {
+            handlers.put(call.getArgument(0), call.getArgument(4));
+            return null;
+        }).when(tools).register(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anySet(),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyBoolean(), org.mockito.ArgumentMatchers.any());
+        service.configureTools(tools, mock(com.hragent.service.InterviewScheduleService.class), null);
+        org.mockito.Mockito.when(tools.chat(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(call -> ((java.util.function.Supplier<?>)call.getArgument(1)).get());
+        org.mockito.Mockito.when(tools.execute(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString()))
+                .thenAnswer(call -> handlers.get((String)call.getArgument(0)).apply(java.util.Map.of("message", call.getArgument(1))));
+        return service;
     }
 
     private AgentChatDTO request(String message) {

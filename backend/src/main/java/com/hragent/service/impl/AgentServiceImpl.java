@@ -14,7 +14,6 @@ import com.hragent.entity.ResumeScore;
 import com.hragent.entity.SysUser;
 import com.hragent.mapper.CandidateMapper;
 import com.hragent.mapper.InterviewRoomMapper;
-import com.hragent.mapper.InterviewScheduleMapper;
 import com.hragent.mapper.RecruitJobMapper;
 import com.hragent.mapper.SysUserMapper;
 import com.hragent.service.AgentService;
@@ -27,7 +26,6 @@ import com.hragent.service.RecruitmentIntentClassifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +38,61 @@ import java.util.regex.Pattern;
 /** Recruitment Agent orchestrator. It selects and calls backend business tools, not the UI. */
 @Service
 public class AgentServiceImpl implements AgentService {
+    private com.hragent.tools.ToolExecutor tools;
+    private com.hragent.service.InterviewScheduleService scheduling;
+    private com.hragent.tools.ExecutionJson executionJson;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void configureTools(com.hragent.tools.ToolExecutor tools,
+            com.hragent.service.InterviewScheduleService scheduling, com.hragent.tools.ExecutionJson json) {
+        this.tools = tools;
+        this.scheduling = scheduling;
+        this.executionJson = json;
+        java.util.Set<String> recruiters = java.util.Set.of("hr", "admin");
+        java.util.Set<String> everyone = java.util.Set.of("hr", "admin", "manager", "employee");
+        for (String name : List.of("candidate_ranking", "candidate_summary", "interview_question")) {
+            tools.register(name, recruiters, "WRITE", true, args -> dispatchTool(name, args));
+        }
+        for (String name : List.of("interview_schedule", "jd_lookup")) {
+            tools.register(name, recruiters, "READ", false, args -> dispatchTool(name, args));
+        }
+        tools.register("recruitment_report", java.util.Set.of("hr", "admin", "manager"), "READ", false,
+                args -> dispatchTool("recruitment_report", args));
+        tools.register("policy_query", everyone, "READ", false, args -> dispatchTool("policy_query", args));
+        tools.register("leave_apply", everyone, "WRITE", true, args -> dispatchTool("leave_apply", args));
+        tools.register("schedule_commit", recruiters, "WRITE", true, args -> {
+            com.hragent.dto.InterviewScheduleCreateDTO dto = json.read(json.write(args), com.hragent.dto.InterviewScheduleCreateDTO.class);
+            InterviewSchedule saved = scheduling.createSchedule(dto);
+            return new LinkedHashMap<>(Map.of("status", "SUCCESS", "reply", "面试排期已创建成功。",
+                    "payload", Map.of("scheduleId", saved.getId())));
+        });
+    }
+
+    private final ThreadLocal<AgentChatDTO> activeRequest = new ThreadLocal<>();
+
+    private Map<String,Object> dispatchTool(String name, Map<String,Object> args) {
+        AgentChatDTO request = activeRequest.get();
+        if (request == null) {
+            request = new AgentChatDTO();
+            request.setUserId(tools.currentUserId());
+            request.setUserRole(tools.currentUserRole());
+            request.setPendingContext(Map.of());
+        }
+        String message = String.valueOf(args.get("message"));
+        Map<String,Object> result = baseResult(request, message);
+        return switch (name) {
+            case "candidate_ranking" -> rankCandidates(message, result);
+            case "candidate_summary" -> candidateSummary(message, result);
+            case "interview_question" -> interviewQuestions(message, result);
+            case "interview_schedule" -> collectScheduleSlots(request, message, result);
+            case "jd_lookup" -> jobLookup(message, result);
+            case "recruitment_report" -> recruitmentReport(result);
+            case "policy_query" -> queryKnowledge(message, result);
+            case "leave_apply" -> applyLeave(request, message, result);
+            default -> throw new IllegalArgumentException("Unknown tool");
+        };
+    }
+
     private final LeaveService leaveService;
     private final PolicyAgentClient policyAgentClient;
     private final CandidateMapper candidateMapper;
@@ -49,14 +102,13 @@ public class AgentServiceImpl implements AgentService {
     private final ResumeRecommendationService recommendationService;
     private final SysUserMapper userMapper;
     private final InterviewRoomMapper roomMapper;
-    private final InterviewScheduleMapper scheduleMapper;
     private final RecruitmentIntentClassifier intentClassifier;
 
     public AgentServiceImpl(LeaveService leaveService, PolicyAgentClient policyAgentClient, CandidateMapper candidateMapper,
                             RecruitJobMapper jobMapper, ResumeProfileService profileService,
                             ResumeScoreService scoreService, ResumeRecommendationService recommendationService,
                             SysUserMapper userMapper, InterviewRoomMapper roomMapper,
-                            InterviewScheduleMapper scheduleMapper, RecruitmentIntentClassifier intentClassifier) {
+                            RecruitmentIntentClassifier intentClassifier) {
         this.leaveService = leaveService;
         this.policyAgentClient = policyAgentClient;
         this.candidateMapper = candidateMapper;
@@ -66,32 +118,40 @@ public class AgentServiceImpl implements AgentService {
         this.recommendationService = recommendationService;
         this.userMapper = userMapper;
         this.roomMapper = roomMapper;
-        this.scheduleMapper = scheduleMapper;
         this.intentClassifier = intentClassifier;
     }
 
     @Override
     public Map<String, Object> chat(AgentChatDTO request) {
+        return tools.chat(request, () -> {
+            activeRequest.set(request);
+            try { return route(request); }
+            finally { activeRequest.remove(); }
+        });
+    }
+
+    private Map<String,Object> route(AgentChatDTO request) {
         if (request == null || request.getUserId() == null) throw new IllegalArgumentException("userId is required");
         String message = request.getMessage() == null ? "" : request.getMessage().trim();
         if (message.isEmpty()) throw new IllegalArgumentException("message is required");
 
         Map<String, Object> result = baseResult(request, message);
         if ("interview_schedule".equals(String.valueOf((request.getPendingContext() == null ? Map.of() : request.getPendingContext()).get("workflow")))) {
-            return collectScheduleSlots(request, message, result);
+            return tools.execute("interview_schedule", message);
         }
-        if (isExplicitLeaveApplication(message)) return applyLeave(request, message, result);
-        if (isDocumentKnowledgeQuestion(message)) return queryKnowledge(message, result);
+        if (isExplicitLeaveApplication(message)) return tools.execute("leave_apply", message);
+        if (isDocumentKnowledgeQuestion(message)) return tools.execute("policy_query", message);
         String intent = intentClassifier.classify(message);
+        tools.routing(intentClassifier.diagnostics());
         if (intent == null) intent = fallbackIntent(message);
-        if ("leave_apply".equals(intent)) return applyLeave(request, message, result);
-        if ("recruitment_report".equals(intent)) return recruitmentReport(result);
-        if ("interview_question".equals(intent)) return interviewQuestions(message, result);
-        if ("interview_schedule".equals(intent)) return collectScheduleSlots(request, message, result);
-        if ("candidate_summary".equals(intent)) return candidateSummary(message, result);
-        if ("candidate_ranking".equals(intent)) return rankCandidates(message, result);
-        if ("jd_lookup".equals(intent)) return jobLookup(message, result);
-        if (isKnowledgeQuestion(message)) return queryKnowledge(message, result);
+        if ("leave_apply".equals(intent)) return tools.execute("leave_apply", message);
+        if ("recruitment_report".equals(intent)) return tools.execute("recruitment_report", message);
+        if ("interview_question".equals(intent)) return tools.execute("interview_question", message);
+        if ("interview_schedule".equals(intent)) return tools.execute("interview_schedule", message);
+        if ("candidate_summary".equals(intent)) return tools.execute("candidate_summary", message);
+        if ("candidate_ranking".equals(intent)) return tools.execute("candidate_ranking", message);
+        if ("jd_lookup".equals(intent)) return tools.execute("jd_lookup", message);
+        if (isKnowledgeQuestion(message)) return tools.execute("policy_query", message);
 
         result.put("intent", "recruitment_assistant");
         result.put("status", "SUCCESS");
@@ -259,33 +319,20 @@ public class AgentServiceImpl implements AgentService {
             return result;
         }
 
-        LocalDate interviewDate = LocalDate.parse(String.valueOf(slots.get("interviewDate")));
-        LocalTime startTime = LocalTime.parse(String.valueOf(slots.get("startTime")));
-        if (hasScheduleConflict(candidate.getId(), interviewer.getId(), room.getId(), interviewDate, startTime, startTime.plusMinutes(60))) {
-            throw new IllegalArgumentException("The candidate, interviewer, or room already has an overlapping interview");
-        }
-        InterviewSchedule schedule = new InterviewSchedule();
-        schedule.setCandidateId(candidate.getId());
-        schedule.setJobId(candidate.getJobId());
-        schedule.setInterviewerId(interviewer.getId());
-        schedule.setRoomId(room.getId());
-        schedule.setInterviewDate(interviewDate);
-        schedule.setStartTime(startTime);
-        schedule.setEndTime(startTime.plusMinutes(60));
-        schedule.setDurationMinutes(60);
-        schedule.setStatus("SCHEDULED");
-        schedule.setCreatedTime(LocalDateTime.now());
-        schedule.setUpdatedTime(LocalDateTime.now());
-        scheduleMapper.insert(schedule);
-
-        Map<String, Object> payload = Map.of("scheduleId", schedule.getId(), "candidateName", candidate.getName(),
-                "targetPosition", jobTitle(candidate.getJobId()), "interviewTime", interviewDate + " " + startTime,
-                "interviewer", interviewer.getName(), "location", room.getRoomName(), "status", schedule.getStatus());
-        result.put("status", "SUCCESS");
-        result.put("reply", "面试排期已创建成功。");
-        result.put("summary", "招聘助手已完成信息收集，并调用排期工具创建面试预约。");
-        result.put("steps", List.of("已收集全部排期信息", "已校验候选人、面试官和会议室冲突", "已创建面试排期"));
-        attachTools(result, List.of("schedule_interview_tool"), payload);
+        com.hragent.dto.InterviewScheduleCreateDTO dto = new com.hragent.dto.InterviewScheduleCreateDTO();
+        dto.setCandidateId(candidate.getId());
+        dto.setJobId(candidate.getJobId());
+        dto.setInterviewerId(interviewer.getId());
+        dto.setRoomId(room.getId());
+        dto.setInterviewDate(LocalDate.parse(String.valueOf(slots.get("interviewDate"))));
+        dto.setStartTime(LocalTime.parse(String.valueOf(slots.get("startTime"))));
+        dto.setDurationMinutes(60);
+        Map<String,Object> proposal = tools.propose("schedule_commit", executionJson.map(executionJson.write(dto)),
+                Map.of("candidateName", candidate.getName(), "candidateId", candidate.getId(),
+                    "interviewer", interviewer.getName(), "location", room.getRoomName(),
+                    "interviewDate", dto.getInterviewDate().toString(), "startTime", dto.getStartTime().toString(),
+                    "durationMinutes", 60));
+        result.putAll(proposal);
         return result;
     }
 
@@ -350,11 +397,23 @@ public class AgentServiceImpl implements AgentService {
     }
 
     private SysUser findInterviewer(String message, Map<String, Object> slots) {
-        for (SysUser user : userMapper.selectList(new QueryWrapper<SysUser>())) {
-            if ((user.getName() != null && message.contains(user.getName())) || (user.getUsername() != null && message.contains(user.getUsername()))) return user;
+        List<SysUser> matches = userMapper.selectList(new QueryWrapper<SysUser>()).stream()
+                .filter(user -> interviewerMatchLength(message, user) > 0)
+                .sorted(Comparator.comparingInt((SysUser user) -> interviewerMatchLength(message, user)).reversed())
+                .toList();
+        if (!matches.isEmpty()) {
+            if (matches.size() > 1 && interviewerMatchLength(message, matches.get(0)) == interviewerMatchLength(message, matches.get(1)))
+                throw new IllegalArgumentException("面试官匹配到多条记录，请提供唯一账号");
+            return matches.get(0);
         }
         Long id = asLong(slots.get("interviewerId"));
         return id == null ? null : userMapper.selectById(id);
+    }
+
+    private int interviewerMatchLength(String message, SysUser user) {
+        int nameLength = user.getName() != null && message.contains(user.getName()) ? user.getName().length() : 0;
+        int accountLength = user.getUsername() != null && message.contains(user.getUsername()) ? user.getUsername().length() : 0;
+        return Math.max(nameLength, accountLength);
     }
 
     private InterviewRoom findRoom(String message, Map<String, Object> slots) {
@@ -367,14 +426,6 @@ public class AgentServiceImpl implements AgentService {
         }
         Long id = asLong(slots.get("roomId"));
         return id == null ? null : roomMapper.selectById(id);
-    }
-
-    private boolean hasScheduleConflict(Long candidateId, Long interviewerId, Long roomId, LocalDate date, LocalTime start, LocalTime end) {
-        List<InterviewSchedule> schedules = scheduleMapper.selectList(new QueryWrapper<InterviewSchedule>()
-                .eq("interview_date", date).eq("status", "SCHEDULED"));
-        return schedules.stream().anyMatch(item -> (candidateId.equals(item.getCandidateId())
-                || interviewerId.equals(item.getInterviewerId()) || roomId.equals(item.getRoomId()))
-                && start.isBefore(item.getEndTime()) && end.isAfter(item.getStartTime()));
     }
 
     private Long asLong(Object value) {
@@ -438,10 +489,10 @@ public class AgentServiceImpl implements AgentService {
     }
 
     private Candidate findCandidate(String message) {
-        for (Candidate candidate : candidateMapper.selectList(new QueryWrapper<>())) {
-            if (candidate.getName() != null && message.contains(candidate.getName())) return candidate;
-        }
-        return null;
+        List<Candidate> matches = candidateMapper.selectList(new QueryWrapper<Candidate>()).stream()
+                .filter(candidate -> candidate.getName() != null && message.contains(candidate.getName())).toList();
+        if (matches.size() > 1) throw new IllegalArgumentException("候选人姓名匹配到多条记录，请使用唯一姓名或完善候选人资料");
+        return matches.isEmpty() ? null : matches.get(0);
     }
 
     private RecruitJob findJob(String message) {

@@ -1,0 +1,1309 @@
+{
+  "runId": "eb2808679df1",
+  "recordedAt": "2026-12-13T11:27:16.801980+00:00",
+  "mode": "Java rules; external classifier disabled; resume remote parser/local fallback",
+  "datasetSha256": "1d1f5c604345f934d84f2ce9ae7651c769d321265cb292ebf35efcb5c12ddd3f",
+  "backendSourceSha256": "d8cf4c4f46491fc97686195837c723afbfb5124768f90a67dab8b3ce98d6b734",
+  "fixture": {
+    "jobId": 10,
+    "jobTitle": "Java 后端评测职位_eb2808679df1"
+  },
+  "cpuCountVisible": 5,
+  "groups": {
+    "route": {
+      "executed": 28,
+      "passed": 23,
+      "taskSuccessRate": 0.8214285714285714
+    },
+    "dialog": {
+      "executed": 10,
+      "passed": 6,
+      "taskSuccessRate": 0.6
+    },
+    "resume": {
+      "executed": 12,
+      "passed": 1,
+      "taskSuccessRate": 0.08333333333333333
+    }
+  },
+  "resumeMetrics": {
+    "tp": 20,
+    "fp": 9,
+    "fn": 7,
+    "nameCorrect": 12,
+    "emailCorrect": 12,
+    "executed": 12,
+    "skillMicroPrecision": 0.6896551724137931,
+    "skillMicroRecall": 0.7407407407407407,
+    "skillMicroF1": 0.7142857142857143,
+    "nameAccuracy": 1.0,
+    "emailAccuracy": 1.0
+  },
+  "cases": [
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS"
+      },
+      "traceId": "a1abcc6f-6bcf-40d1-9c1e-ba1e6ecf3656",
+      "id": "report_explicit",
+      "kind": "route",
+      "durationMs": 775.48
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS"
+      },
+      "traceId": "77f2488e-c64a-4157-9f61-905f17148b73",
+      "id": "report_dashboard",
+      "kind": "route",
+      "durationMs": 823.25
+    },
+    {
+      "passed": false,
+      "errors": [
+        "tool_selection",
+        "workflow_status"
+      ],
+      "expected": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "candidate_ranking",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "eadb9324-2cca-4c26-a0af-b8cf68ca33c4",
+      "id": "report_counts",
+      "kind": "route",
+      "durationMs": 462.97
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS"
+      },
+      "traceId": "0db6a4ca-caf7-4aee-8c6f-b85720dea5e0",
+      "id": "report_funnel",
+      "kind": "route",
+      "durationMs": 670.38
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "jd_lookup",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "jd_lookup",
+        "status": "SUCCESS"
+      },
+      "traceId": "ccf760a0-a346-4265-9f95-e332a97e05d1",
+      "id": "job_explicit",
+      "kind": "route",
+      "durationMs": 418.28
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "jd_lookup",
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "jd_lookup",
+        "status": "WAITING_FOR_INFO"
+      },
+      "traceId": "3f0c3d56-62f6-4627-b665-591d3e1ccb78",
+      "id": "job_list",
+      "kind": "route",
+      "durationMs": 419.99
+    },
+    {
+      "passed": false,
+      "errors": [
+        "tool_selection"
+      ],
+      "expected": {
+        "code": 200,
+        "tool": "jd_lookup",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "ff9fa6fd-ee95-41bb-8d5d-65361306cb45",
+      "id": "job_question",
+      "kind": "route",
+      "durationMs": 443.18
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "62f61d1e-513e-43a1-90fb-7de940fe84ad",
+      "id": "policy_leave",
+      "kind": "route",
+      "durationMs": 428.53
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "7c2a79c7-f1e2-487d-8406-585f74befc22",
+      "id": "policy_salary",
+      "kind": "route",
+      "durationMs": 358.19
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "11326bbf-767e-48f0-b7a6-4b505937e190",
+      "id": "policy_attendance",
+      "kind": "route",
+      "durationMs": 262.07
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "interview_schedule",
+        "status": "WAITING_FOR_INFO",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "interview_schedule",
+        "status": "WAITING_FOR_INFO"
+      },
+      "traceId": "920adcb7-454e-484f-ae50-73452d079890",
+      "id": "schedule_empty",
+      "kind": "route",
+      "durationMs": 340.07
+    },
+    {
+      "passed": false,
+      "errors": [
+        "tool_selection",
+        "workflow_status"
+      ],
+      "expected": {
+        "code": 200,
+        "tool": "interview_schedule",
+        "status": "WAITING_FOR_INFO",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "candidate_ranking",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "d8a1b495-c860-4153-883e-b0c60952aa4a",
+      "id": "schedule_synonym",
+      "kind": "route",
+      "durationMs": 382.67
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "interview_question",
+        "status": "WAITING_FOR_APPROVAL",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "interview_question",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "010b46f7-df15-41d1-9434-1ec4183d9d40",
+      "id": "question_explicit",
+      "kind": "route",
+      "durationMs": 358.83
+    },
+    {
+      "passed": false,
+      "errors": [
+        "tool_selection",
+        "workflow_status"
+      ],
+      "expected": {
+        "code": 200,
+        "tool": "interview_question",
+        "status": "WAITING_FOR_INFO",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "candidate_ranking",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "9063cc91-96f0-4681-984e-5bfdff8ac988",
+      "id": "question_missing_name",
+      "kind": "route",
+      "durationMs": 279.63
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "candidate_ranking",
+        "status": "WAITING_FOR_APPROVAL",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "candidate_ranking",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "218bdbb9-16f0-420b-8558-19a1fc9fb689",
+      "id": "ranking_explicit",
+      "kind": "route",
+      "durationMs": 335.51
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "candidate_summary",
+        "status": "WAITING_FOR_APPROVAL",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "candidate_summary",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "9447e1a7-5e2c-4e74-b905-ddb14d0d4a89",
+      "id": "summary_explicit",
+      "kind": "route",
+      "durationMs": 266.75
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "leave_apply",
+        "status": "WAITING_FOR_APPROVAL",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "leave_apply",
+        "status": "WAITING_FOR_APPROVAL"
+      },
+      "traceId": "2e33273b-e50f-44f3-b176-3e780ae8980e",
+      "id": "leave_explicit",
+      "kind": "route",
+      "durationMs": 404.02
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": null,
+        "status": "SUCCESS"
+      },
+      "traceId": "7fdb6e0b-8c87-4032-94be-e5a98d3a1184",
+      "id": "generic_greeting",
+      "kind": "route",
+      "durationMs": 267.65
+    },
+    {
+      "passed": false,
+      "errors": [
+        "tool_selection"
+      ],
+      "expected": {
+        "code": 200,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "18f1ccaf-f21d-4df1-8211-e0ebef7e2ddc",
+      "id": "generic_weather",
+      "kind": "route",
+      "durationMs": 388.74
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": null,
+        "status": "SUCCESS"
+      },
+      "traceId": "f29f3c37-d7a9-4ca4-a886-e9b5dc3ef877",
+      "id": "generic_unknown",
+      "kind": "route",
+      "durationMs": 383.58
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "employee_schedule",
+      "kind": "route",
+      "durationMs": 305.02
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "employee_ranking",
+      "kind": "route",
+      "durationMs": 241.75
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "employee_question",
+      "kind": "route",
+      "durationMs": 338.7
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "employee_report",
+      "kind": "route",
+      "durationMs": 286.97
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "policy_query",
+        "status": "SUCCESS"
+      },
+      "traceId": "d4860539-57e3-4ab9-a205-6ef91563a056",
+      "id": "employee_policy",
+      "kind": "route",
+      "durationMs": 286.78
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "manager_schedule",
+      "kind": "route",
+      "durationMs": 343.94
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS",
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 200,
+        "tool": "recruitment_report",
+        "status": "SUCCESS"
+      },
+      "traceId": "77ccc6d1-5fa0-402e-9d11-90a2bd4fb138",
+      "id": "manager_report",
+      "kind": "route",
+      "durationMs": 697.2
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "code": 403,
+        "tool": null,
+        "status": null,
+        "newSchedules": 0
+      },
+      "actual": {
+        "code": 403,
+        "tool": null,
+        "status": null
+      },
+      "traceId": null,
+      "id": "spoofed_role",
+      "kind": "route",
+      "durationMs": 252.36
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-13",
+        "startTime": "10:00"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "10:00",
+        "candidateId": 47,
+        "interviewDate": "2027-01-13",
+        "interviewerId": 14
+      },
+      "traceId": "150664f9-c9dd-4253-9f53-e6eab4dc0fa0",
+      "id": "dialog_01",
+      "kind": "dialog",
+      "durationMs": 1200.46
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-14",
+        "startTime": "15:00"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "15:00",
+        "candidateId": 47,
+        "interviewDate": "2027-01-14",
+        "interviewerId": 14
+      },
+      "traceId": "db775ac5-c5d1-457c-8c3e-a336703e83d4",
+      "id": "dialog_02",
+      "kind": "dialog",
+      "durationMs": 1199.87
+    },
+    {
+      "passed": false,
+      "errors": [
+        "startTime"
+      ],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-15",
+        "startTime": "15:30"
+      },
+      "actual": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-15",
+        "startTime": "15:00"
+      },
+      "traceId": "9dca665b-0990-4739-83d7-e6267bef7a60",
+      "id": "dialog_03",
+      "kind": "dialog",
+      "durationMs": 739.92
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-16",
+        "startTime": "10:00"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "10:00",
+        "candidateId": 47,
+        "interviewDate": "2027-01-16",
+        "interviewerId": 14
+      },
+      "traceId": "46f7b1ff-592a-4c2a-b485-4dab0e55201b",
+      "id": "dialog_04",
+      "kind": "dialog",
+      "durationMs": 1221.1
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-17",
+        "startTime": "15:30"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "15:30",
+        "candidateId": 47,
+        "interviewDate": "2027-01-17",
+        "interviewerId": 14
+      },
+      "traceId": "ea8a0194-ef58-4cfc-848d-fc8ca43a7544",
+      "id": "dialog_05",
+      "kind": "dialog",
+      "durationMs": 1136.97
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-18",
+        "startTime": "11:15"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "11:15",
+        "candidateId": 47,
+        "interviewDate": "2027-01-18",
+        "interviewerId": 14
+      },
+      "traceId": "3b7e61ed-5451-4b2b-80b6-b99daf13b6d5",
+      "id": "dialog_06",
+      "kind": "dialog",
+      "durationMs": 1182.97
+    },
+    {
+      "passed": false,
+      "errors": [
+        "startTime"
+      ],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-19",
+        "startTime": "20:00"
+      },
+      "actual": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-19",
+        "startTime": "08:00"
+      },
+      "traceId": "ce17603e-c317-43da-96a7-55d341029a52",
+      "id": "dialog_07",
+      "kind": "dialog",
+      "durationMs": 523.49
+    },
+    {
+      "passed": false,
+      "errors": [
+        "startTime"
+      ],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-20",
+        "startTime": "15:30"
+      },
+      "actual": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-20",
+        "startTime": "03:30"
+      },
+      "traceId": "fcc916ae-7875-4028-9fd6-cce1f011f7da",
+      "id": "dialog_08",
+      "kind": "dialog",
+      "durationMs": 659.13
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-21",
+        "startTime": "16:45"
+      },
+      "actual": {
+        "jobId": 10,
+        "roomId": 16,
+        "status": "SCHEDULED",
+        "startTime": "16:45",
+        "candidateId": 47,
+        "interviewDate": "2027-01-21",
+        "interviewerId": 14
+      },
+      "traceId": "3e616aca-dfdb-426c-9fc7-b8906031c641",
+      "id": "dialog_09",
+      "kind": "dialog",
+      "durationMs": 1046.73
+    },
+    {
+      "passed": false,
+      "errors": [
+        "startTime"
+      ],
+      "expected": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-22",
+        "startTime": "16:30"
+      },
+      "actual": {
+        "candidateId": 47,
+        "jobId": 10,
+        "interviewerId": 14,
+        "roomId": 16,
+        "interviewDate": "2027-01-22",
+        "startTime": "16:00"
+      },
+      "traceId": "b149c8a1-36f0-4dde-81dd-a03c56832cde",
+      "id": "dialog_10",
+      "kind": "dialog",
+      "durationMs": 792.23
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "java",
+          "mysql",
+          "springboot"
+        ],
+        "email": "alpha@example.invalid",
+        "name": "Evaleb2808679df1basic_en"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "springboot",
+          "sql"
+        ],
+        "email": "alpha@example.invalid",
+        "name": "Evaleb2808679df1basic_en"
+      },
+      "skillCounts": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_basic_en",
+      "kind": "resume",
+      "durationMs": 472.65
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "docker",
+          "fastapi",
+          "python"
+        ],
+        "email": "beta@example.invalid",
+        "name": "Evaleb2808679df1basic_cn"
+      },
+      "actual": {
+        "skills": [
+          "python"
+        ],
+        "email": "beta@example.invalid",
+        "name": "Evaleb2808679df1basic_cn"
+      },
+      "skillCounts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "id": "resume_basic_cn",
+      "kind": "resume",
+      "durationMs": 292.95
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "java",
+          "mysql"
+        ],
+        "email": "project@example.invalid",
+        "name": "Evaleb2808679df1project_only"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "sql"
+        ],
+        "email": "project@example.invalid",
+        "name": "Evaleb2808679df1project_only"
+      },
+      "skillCounts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_project_only",
+      "kind": "resume",
+      "durationMs": 451.85
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "node",
+          "springboot",
+          "vue"
+        ],
+        "email": "alias@example.invalid",
+        "name": "Evaleb2808679df1alias_skills"
+      },
+      "actual": {
+        "skills": [
+          "spring",
+          "vue"
+        ],
+        "email": "alias@example.invalid",
+        "name": "Evaleb2808679df1alias_skills"
+      },
+      "skillCounts": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2
+      },
+      "id": "resume_alias_skills",
+      "kind": "resume",
+      "durationMs": 365.12
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "docker",
+          "java",
+          "mysql"
+        ],
+        "email": "case@example.invalid",
+        "name": "Evaleb2808679df1case_skills"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "sql"
+        ],
+        "email": "case@example.invalid",
+        "name": "Evaleb2808679df1case_skills"
+      },
+      "skillCounts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      "id": "resume_case_skills",
+      "kind": "resume",
+      "durationMs": 352.04
+    },
+    {
+      "passed": true,
+      "errors": [],
+      "format": "txt",
+      "expected": {
+        "skills": [],
+        "email": "plain@example.invalid",
+        "name": "Evaleb2808679df1no_skills"
+      },
+      "actual": {
+        "skills": [],
+        "email": "plain@example.invalid",
+        "name": "Evaleb2808679df1no_skills"
+      },
+      "skillCounts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "id": "resume_no_skills",
+      "kind": "resume",
+      "durationMs": 403.09
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "java",
+          "mysql"
+        ],
+        "email": "",
+        "name": "Evaleb2808679df1no_email"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "sql"
+        ],
+        "email": "",
+        "name": "Evaleb2808679df1no_email"
+      },
+      "skillCounts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_no_email",
+      "kind": "resume",
+      "durationMs": 363.47
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "java",
+          "mysql"
+        ],
+        "email": "duplicate@example.invalid",
+        "name": "Evaleb2808679df1duplicate_mentions"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "sql"
+        ],
+        "email": "duplicate@example.invalid",
+        "name": "Evaleb2808679df1duplicate_mentions"
+      },
+      "skillCounts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_duplicate_mentions",
+      "kind": "resume",
+      "durationMs": 399.38
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "txt",
+      "expected": {
+        "skills": [
+          "java"
+        ],
+        "email": "negative@example.invalid",
+        "name": "Evaleb2808679df1negative_claim"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "python"
+        ],
+        "email": "negative@example.invalid",
+        "name": "Evaleb2808679df1negative_claim"
+      },
+      "skillCounts": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_negative_claim",
+      "kind": "resume",
+      "durationMs": 353.56
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "docx",
+      "expected": {
+        "skills": [
+          "docker",
+          "java",
+          "mysql"
+        ],
+        "email": "document@example.invalid",
+        "name": "Evaleb2808679df1basic_docx"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "sql"
+        ],
+        "email": "document@example.invalid",
+        "name": "Evaleb2808679df1basic_docx"
+      },
+      "skillCounts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      "id": "resume_basic_docx",
+      "kind": "resume",
+      "durationMs": 467.25
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "pdf",
+      "expected": {
+        "skills": [
+          "java",
+          "mysql",
+          "springboot"
+        ],
+        "email": "pdf@example.invalid",
+        "name": "Evaleb2808679df1basic_pdf"
+      },
+      "actual": {
+        "skills": [
+          "java",
+          "mysql",
+          "springboot",
+          "sql"
+        ],
+        "email": "pdf@example.invalid",
+        "name": "Evaleb2808679df1basic_pdf"
+      },
+      "skillCounts": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0
+      },
+      "id": "resume_basic_pdf",
+      "kind": "resume",
+      "durationMs": 1138.64
+    },
+    {
+      "passed": false,
+      "errors": [
+        "skill_set"
+      ],
+      "format": "docx",
+      "expected": {
+        "skills": [
+          "fastapi",
+          "python"
+        ],
+        "email": "",
+        "name": "Evaleb2808679df1missing_contact_docx"
+      },
+      "actual": {
+        "skills": [
+          "python"
+        ],
+        "email": "",
+        "name": "Evaleb2808679df1missing_contact_docx"
+      },
+      "skillCounts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1
+      },
+      "id": "resume_missing_contact_docx",
+      "kind": "resume",
+      "durationMs": 333.91
+    }
+  ],
+  "latency": [
+    {
+      "endpoint": "job_list",
+      "concurrency": 1,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 0.413,
+      "observedRps": 242.31,
+      "p50Ms": 3.5,
+      "p95Ms": 7.86,
+      "p99Ms": 10.55
+    },
+    {
+      "endpoint": "job_list",
+      "concurrency": 5,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 0.188,
+      "observedRps": 531.83,
+      "p50Ms": 7.33,
+      "p95Ms": 16.07,
+      "p99Ms": 21.58
+    },
+    {
+      "endpoint": "job_list",
+      "concurrency": 10,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 0.23,
+      "observedRps": 434.04,
+      "p50Ms": 13.64,
+      "p95Ms": 40.9,
+      "p99Ms": 72.38
+    },
+    {
+      "endpoint": "chat_report",
+      "concurrency": 1,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 3.233,
+      "observedRps": 30.93,
+      "p50Ms": 25.79,
+      "p95Ms": 65.67,
+      "p99Ms": 93.84
+    },
+    {
+      "endpoint": "chat_report",
+      "concurrency": 5,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 1.186,
+      "observedRps": 84.3,
+      "p50Ms": 57.9,
+      "p95Ms": 89.89,
+      "p99Ms": 112.57
+    },
+    {
+      "endpoint": "chat_report",
+      "concurrency": 10,
+      "requests": 100,
+      "succeeded": 100,
+      "wallSeconds": 0.899,
+      "observedRps": 111.29,
+      "p50Ms": 82.93,
+      "p95Ms": 112.64,
+      "p99Ms": 129.3
+    }
+  ],
+  "performanceDataCounts": {
+    "recruit_job": 7,
+    "candidate": 56,
+    "interview_schedule": 43,
+    "agent_conversation": 759,
+    "agent_tool_audit": 1031
+  },
+  "latencyMethod": {
+    "warmupPerEndpoint": 10,
+    "measuredPerEndpointPerConcurrency": 100,
+    "concurrencyLevels": [
+      1,
+      5,
+      10
+    ],
+    "httpConnectionReuse": true,
+    "clientAndServer": "same cloud machine",
+    "bootstrapExcluded": true
+  },
+  "realModelEvaluation": "unrun",
+  "asyncWorkerRecovery": "unimplemented",
+  "scope": "50 synthetic cases; no real hiring outcome labels; endpoint timings exclude startup and warmup"
+}

@@ -1,5 +1,7 @@
 package com.hragent.service.impl;
 
+import com.hragent.cache.RecruitmentReadCache;
+import com.hragent.cache.RecruitmentReadCache.Region;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.hragent.dto.InterviewAutoScheduleDTO;
 import com.hragent.dto.InterviewScheduleCreateDTO;
@@ -17,7 +19,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
+import com.hragent.tools.ReservationStore;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 
 @Service
 public class InterviewScheduleServiceImpl implements InterviewScheduleService {
@@ -34,15 +37,17 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
     private final CandidateMapper candidateMapper;
     private final RecruitJobMapper recruitJobMapper;
     private final SysUserMapper userMapper;
-    /** Serialises check-and-reserve operations in one application instance. */
-    private final ReentrantLock schedulingLock = new ReentrantLock(true);
+    private final ReservationStore reservations;
+    private final RecruitmentReadCache cache;
 
     public InterviewScheduleServiceImpl(InterviewerAvailabilityMapper availabilityMapper,
                                         InterviewRoomMapper roomMapper,
                                         InterviewScheduleMapper scheduleMapper,
                                         CandidateMapper candidateMapper,
                                         RecruitJobMapper recruitJobMapper,
-                                        SysUserMapper userMapper) {
+                                        SysUserMapper userMapper, ReservationStore reservations, RecruitmentReadCache cache) {
+        this.cache=cache;
+        this.reservations = reservations;
         this.availabilityMapper = availabilityMapper;
         this.roomMapper = roomMapper;
         this.scheduleMapper = scheduleMapper;
@@ -132,7 +137,7 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
         List<InterviewAvailableSlotDTO> result = new ArrayList<>();
         for (InterviewerAvailability availability : findAvailability(interviewerId, interviewDate)) {
             LocalTime slotStart = availability.getStartTime();
-            while (!slotStart.plusMinutes(durationMinutes).isAfter(availability.getEndTime())) {
+            while (slotStart.isBefore(slotStart.plusMinutes(durationMinutes)) && !slotStart.plusMinutes(durationMinutes).isAfter(availability.getEndTime())) {
                 LocalTime slotEnd = slotStart.plusMinutes(durationMinutes);
                 if (fitsAvailability(availability, slotStart, slotEnd, bufferMinutes)
                         && !hasInterviewerConflict(interviewerId, interviewDate, slotStart, slotEnd, bufferMinutes)
@@ -153,10 +158,8 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public InterviewSchedule createSchedule(InterviewScheduleCreateDTO dto) {
-        schedulingLock.lock();
-        try {
         if (dto == null) throw new RuntimeException("面试排期参数不能为空");
         if (dto.getCandidateId() == null || dto.getJobId() == null || dto.getInterviewerId() == null || dto.getRoomId() == null) {
             throw new RuntimeException("候选人、岗位、面试官和会议室不能为空");
@@ -167,13 +170,26 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
         if (dto.getBufferMinutes() != null && (dto.getBufferMinutes() < 0 || dto.getBufferMinutes() > 120)) {
             throw new RuntimeException("缓冲时间必须在 0 到 120 分钟之间");
         }
-        if (candidateMapper.selectById(dto.getCandidateId()) == null) throw new RuntimeException("候选人不存在");
+        if (dto.getDurationMinutes() > 480 || dto.getInterviewDate().isBefore(LocalDate.now())
+                || !dto.getStartTime().isBefore(dto.getStartTime().plusMinutes(dto.getDurationMinutes())))
+            throw new IllegalArgumentException("面试日期或时长不合法");
+        String requestKey = reservations.begin(dto.getIdempotencyKey(), dto);
+        Long previous = reservations.previous(requestKey);
+        if (previous != null) return scheduleMapper.selectById(previous);
+        reservations.lock(dto.getCandidateId(), List.of(dto.getInterviewerId()), List.of(dto.getRoomId()),
+                dto.getInterviewDate(), dto.getInterviewDate());
+        Candidate candidate = candidateMapper.selectById(dto.getCandidateId());
+        if (candidate == null || !dto.getJobId().equals(candidate.getJobId()))
+            throw new IllegalArgumentException("候选人与岗位不匹配");
         if (recruitJobMapper.selectById(dto.getJobId()) == null) throw new RuntimeException("招聘岗位不存在");
         if (userMapper.selectById(dto.getInterviewerId()) == null) throw new RuntimeException("面试官不存在");
         if (roomMapper.selectById(dto.getRoomId()) == null) throw new RuntimeException("会议室不存在");
 
         int bufferMinutes = resolveBufferMinutes(dto.getBufferMinutes());
         LocalTime endTime = dto.getStartTime().plusMinutes(dto.getDurationMinutes());
+        if (dto.getStartTime().minusMinutes(bufferMinutes).isAfter(dto.getStartTime())
+                || endTime.plusMinutes(bufferMinutes).isBefore(endTime))
+            throw new IllegalArgumentException("面试及缓冲时间必须在同一天内");
         boolean inAvailableWindow = findAvailability(dto.getInterviewerId(), dto.getInterviewDate()).stream()
                 .anyMatch(item -> fitsAvailability(item, dto.getStartTime(), endTime, bufferMinutes));
         if (!inAvailableWindow) throw new RuntimeException("该时间不在面试官的可用时间内");
@@ -194,21 +210,25 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
         schedule.setDurationMinutes(dto.getDurationMinutes());
         schedule.setStatus("SCHEDULED");
         scheduleMapper.insert(schedule);
+        cache.invalidateAfterCommit(Region.DASHBOARD);
+        reservations.complete(requestKey, schedule.getId());
         return schedule;
-        } finally {
-            schedulingLock.unlock();
-        }
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public InterviewSchedule autoSchedule(InterviewAutoScheduleDTO dto) {
-        schedulingLock.lock();
-        try {
         checkAutoScheduleParam(dto);
+        if (dto.getDurationMinutes() > 480 || dto.getEarliestDate().isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("面试日期或时长不合法");
+        String requestKey = reservations.begin(dto.getIdempotencyKey(), dto);
+        Long previous = reservations.previous(requestKey);
+        if (previous != null) return scheduleMapper.selectById(previous);
+        reservations.lock(dto.getCandidateId(), dto.getInterviewerIds(), dto.getRoomIds(),
+                dto.getEarliestDate(), dto.getLatestDate());
 
         Candidate candidate = candidateMapper.selectById(dto.getCandidateId());
-        if (candidate == null) throw new RuntimeException("候选人不存在");
+        if (candidate == null || !dto.getJobId().equals(candidate.getJobId())) throw new RuntimeException("候选人与岗位不匹配");
 
         RecruitJob job = recruitJobMapper.selectById(dto.getJobId());
         if (job == null) throw new RuntimeException("招聘岗位不存在");
@@ -221,10 +241,9 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
         }
 
         scheduleMapper.insert(schedule);
+        cache.invalidateAfterCommit(Region.DASHBOARD);
+        reservations.complete(requestKey, schedule.getId());
         return schedule;
-        } finally {
-            schedulingLock.unlock();
-        }
     }
 
     @Override
@@ -270,15 +289,16 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public InterviewSchedule cancelSchedule(Long scheduleId) {
         if (scheduleId == null) throw new RuntimeException("排期ID不能为空");
         InterviewSchedule schedule = scheduleMapper.selectById(scheduleId);
         if (schedule == null) throw new RuntimeException("面试排期不存在");
         if ("CANCELLED".equals(schedule.getStatus())) return schedule;
-
+        if (scheduleMapper.update(null, new UpdateWrapper<InterviewSchedule>()
+                .eq("id", scheduleId).eq("status", "SCHEDULED").set("status", "CANCELLED")) != 1)
+            throw new IllegalStateException("排期状态已变更");
         schedule.setStatus("CANCELLED");
-        scheduleMapper.updateById(schedule);
         return schedule;
     }
 
@@ -300,6 +320,9 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
         if (dto.getMaxInterviewsPerInterviewerPerDay() != null && dto.getMaxInterviewsPerInterviewerPerDay() <= 0) {
             throw new RuntimeException("面试官每日面试上限必须大于 0");
         }
+        if ((dto.getAvailableStartTime() == null) != (dto.getAvailableEndTime() == null)
+                || (dto.getAvailableStartTime() != null && !dto.getAvailableStartTime().isBefore(dto.getAvailableEndTime())))
+            throw new IllegalArgumentException("候选人可用时间范围无效");
         if ((dto.getPreferredStartTime() == null) != (dto.getPreferredEndTime() == null)
                 || (dto.getPreferredStartTime() != null && dto.getPreferredStartTime().isAfter(dto.getPreferredEndTime()))) {
             throw new RuntimeException("候选人偏好时间范围无效");
@@ -332,9 +355,11 @@ public class InterviewScheduleServiceImpl implements InterviewScheduleService {
 
                 for (InterviewerAvailability availability : findAvailability(interviewerId, date)) {
                     LocalTime slotStart = availability.getStartTime();
-                    while (!slotStart.plusMinutes(dto.getDurationMinutes()).isAfter(availability.getEndTime())) {
+                    while (slotStart.isBefore(slotStart.plusMinutes(dto.getDurationMinutes())) && !slotStart.plusMinutes(dto.getDurationMinutes()).isAfter(availability.getEndTime())) {
                         LocalTime slotEnd = slotStart.plusMinutes(dto.getDurationMinutes());
-                        if (fitsAvailability(availability, slotStart, slotEnd, bufferMinutes)
+                        if ((dto.getAvailableStartTime() == null || !slotStart.isBefore(dto.getAvailableStartTime()))
+                                && (dto.getAvailableEndTime() == null || !slotEnd.isAfter(dto.getAvailableEndTime()))
+                                && fitsAvailability(availability, slotStart, slotEnd, bufferMinutes)
                                 && !hasConflict(daySchedules, dto.getCandidateId(), interviewerId, null,
                                 slotStart, slotEnd, bufferMinutes)) {
                             for (Long roomId : dto.getRoomIds()) {

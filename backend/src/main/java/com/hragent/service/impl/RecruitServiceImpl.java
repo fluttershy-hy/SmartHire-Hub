@@ -1,5 +1,7 @@
 package com.hragent.service.impl;
 
+import com.hragent.cache.RecruitmentReadCache;
+import com.hragent.cache.RecruitmentReadCache.Region;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hragent.dto.RecruitCreateDTO;
@@ -27,20 +29,25 @@ public class RecruitServiceImpl implements RecruitService {
 
     private final RecruitJobMapper recruitJobMapper;
     private final ObjectMapper objectMapper;
+    private final RecruitmentReadCache cache;
 
-    public RecruitServiceImpl(RecruitJobMapper recruitJobMapper, ObjectMapper objectMapper) {
+    public RecruitServiceImpl(RecruitJobMapper recruitJobMapper, ObjectMapper objectMapper, RecruitmentReadCache cache) {
+        this.cache=cache;
         this.recruitJobMapper = recruitJobMapper;
         this.objectMapper = objectMapper;
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public RecruitJob createRecruitJob(RecruitCreateDTO recruitCreateDTO) {
         RecruitJob recruitJob = toRecruitJob(recruitCreateDTO);
         recruitJobMapper.insert(recruitJob);
+        cache.invalidateAfterCommit(Region.JOBS, Region.DASHBOARD);
         return recruitJob;
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public RecruitJob updateRecruitJob(Long jobId, RecruitCreateDTO recruitCreateDTO) {
         if (jobId == null) {
             throw new RuntimeException("岗位 ID 不能为空");
@@ -52,6 +59,7 @@ public class RecruitServiceImpl implements RecruitService {
         RecruitJob recruitJob = toRecruitJob(recruitCreateDTO);
         recruitJob.setId(jobId);
         recruitJobMapper.updateById(recruitJob);
+        cache.invalidateAfterCommit(Region.JOBS, Region.DASHBOARD);
         return recruitJobMapper.selectById(jobId);
     }
 
@@ -77,7 +85,7 @@ public class RecruitServiceImpl implements RecruitService {
 
     @Override
     public List<RecruitJob> listRecruitJobs() {
-        return recruitJobMapper.selectList(null);
+        return cache.jobs();
     }
 
     private RecruitJob toRecruitJob(RecruitCreateDTO dto) {

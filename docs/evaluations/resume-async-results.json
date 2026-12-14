@@ -1,0 +1,74 @@
+{
+  "runId": "e7fa5e96d4",
+  "generatedAtUtc": "2026-12-13T16:44:05Z",
+  "scope": "two real Spring Boot JVMs, one MySQL; controlled Agent HTTP faults; no real LLM",
+  "leaseSeconds": 3,
+  "maxAttempts": 3,
+  "localFallback": false,
+  "total": 9,
+  "passed": 9,
+  "checks": [
+    {
+      "name": "submission replay across two JVMs",
+      "passed": true,
+      "durationMs": 5077.86,
+      "resultRows": 1
+    },
+    {
+      "name": "SIGKILL worker recovery by other JVM",
+      "passed": true,
+      "durationMs": 36571.01,
+      "recoveryMs": 5675.65,
+      "attempts": 2,
+      "resultRows": 1
+    },
+    {
+      "name": "paused worker resumes after lease takeover",
+      "passed": true,
+      "durationMs": 6400.79,
+      "generation": 2,
+      "resultRows": 1
+    },
+    {
+      "name": "new version fences slow old computation",
+      "passed": true,
+      "durationMs": 5007.49,
+      "publishedVersion": 2,
+      "supersededResultRows": 0
+    },
+    {
+      "name": "HTTP 503 retries then succeeds",
+      "passed": true,
+      "durationMs": 2386.76,
+      "attempts": 3,
+      "resultRows": 1
+    },
+    {
+      "name": "HTTP 400 stops and duplicate manual retry is safe",
+      "passed": true,
+      "durationMs": 1693.76,
+      "initialAttempts": 1,
+      "manualRetryResultRows": 1
+    },
+    {
+      "name": "transient error retry budget exhaustion",
+      "passed": true,
+      "durationMs": 1226.66,
+      "attempts": 3,
+      "resultRows": 0
+    },
+    {
+      "name": "wrong candidate in Agent response is rejected",
+      "passed": true,
+      "durationMs": 957.18,
+      "attempts": 1,
+      "profileRows": 0
+    },
+    {
+      "name": "role and task owner checks over HTTP",
+      "passed": true,
+      "durationMs": 844.11,
+      "blockedRequests": 2
+    }
+  ]
+}

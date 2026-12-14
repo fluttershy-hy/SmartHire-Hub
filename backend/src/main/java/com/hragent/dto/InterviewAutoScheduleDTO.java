@@ -8,6 +8,10 @@ import java.util.List;
 
 @Data
 public class InterviewAutoScheduleDTO {
+    private String idempotencyKey;
+    private LocalTime availableStartTime;
+    private LocalTime availableEndTime;
+
     private Long candidateId;          // 候选人ID
     private Long jobId;                // 岗位ID
     private Integer durationMinutes;   // 面试时长

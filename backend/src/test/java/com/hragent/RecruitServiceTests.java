@@ -27,7 +27,7 @@ class RecruitServiceTests {
     @Test
     void importsTextJdIntoRecruitJobTable() {
         RecruitJobMapper mapper = mock(RecruitJobMapper.class);
-        RecruitServiceImpl service = new RecruitServiceImpl(mapper, new ObjectMapper());
+        RecruitServiceImpl service = new RecruitServiceImpl(mapper, new ObjectMapper(), mock(com.hragent.cache.RecruitmentReadCache.class));
         doAnswer(invocation -> {
             RecruitJob job = invocation.getArgument(0);
             job.setId(25L);
@@ -55,7 +55,7 @@ class RecruitServiceTests {
     @Test
     void updatesExistingJobInDatabase() {
         RecruitJobMapper mapper = mock(RecruitJobMapper.class);
-        RecruitServiceImpl service = new RecruitServiceImpl(mapper, new ObjectMapper());
+        RecruitServiceImpl service = new RecruitServiceImpl(mapper, new ObjectMapper(), mock(com.hragent.cache.RecruitmentReadCache.class));
         RecruitJob existing = new RecruitJob();
         existing.setId(8L);
         RecruitJob updated = new RecruitJob();

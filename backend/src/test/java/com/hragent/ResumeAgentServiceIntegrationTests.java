@@ -79,7 +79,7 @@ class ResumeAgentServiceIntegrationTests {
         when(agentClient.parseResume(any())).thenReturn(agentResult);
 
         ResumeProfileServiceImpl service = new ResumeProfileServiceImpl(
-                candidateMapper, jobMapper, profileMapper, agentClient, new LocalResumeParser(), new ObjectMapper());
+                candidateMapper, jobMapper, profileMapper, agentClient, new LocalResumeParser(), new ObjectMapper(), mock(com.hragent.resume.tasks.ResumeVersionGuard.class));
         ResumeProfile profile = service.parseAndSave(101L);
 
         verify(agentClient).parseResume(argThat(request -> request.getCandidateId().equals(101L)
@@ -107,7 +107,7 @@ class ResumeAgentServiceIntegrationTests {
         when(agentClient.parseResume(any())).thenThrow(new RuntimeException("Agent unavailable"));
 
         ResumeProfileServiceImpl service = new ResumeProfileServiceImpl(
-                candidateMapper, jobMapper, profileMapper, agentClient, new LocalResumeParser(), new ObjectMapper());
+                candidateMapper, jobMapper, profileMapper, agentClient, new LocalResumeParser(), new ObjectMapper(), mock(com.hragent.resume.tasks.ResumeVersionGuard.class));
         ResumeProfile profile = service.parseAndSave(101L);
 
         verify(profileMapper).insert(profile);
@@ -154,7 +154,7 @@ class ResumeAgentServiceIntegrationTests {
 
         ResumeRecommendationServiceImpl service = new ResumeRecommendationServiceImpl(
                 candidateMapper, jobMapper, profileMapper, scoreMapper, recommendationMapper,
-                scoreService, agentClient, new ObjectMapper());
+                scoreService, agentClient, new ObjectMapper(), mock(com.hragent.resume.tasks.ResumeVersionGuard.class));
         ResumeRecommendation recommendation = service.generateAndSave(101L);
 
         verify(agentClient).explainResume(argThat(request -> request.getCandidateId().equals(101L)

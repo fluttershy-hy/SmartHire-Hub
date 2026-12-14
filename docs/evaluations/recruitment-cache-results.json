@@ -1,0 +1,423 @@
+{
+  "runId": "cfad2b4f8f",
+  "generatedAtUtc": "2026-12-14T13:36:14Z",
+  "scope": "closed-loop HTTP clients, two real JVMs, shared MySQL and Redis, same host; no real LLM",
+  "fixtureCandidates": 20000,
+  "fixtureScores": 20000,
+  "fixtureJobs": 100,
+  "heapMbPerJvm": 256,
+  "activeProcessorsPerJvm": 2,
+  "tomcatThreadsPerJvm": 32,
+  "dbLoadLimitPerJvm": 32,
+  "ttlSeconds": 60,
+  "redisTimeoutMillis": 250,
+  "sendWindowSeconds": 12.0,
+  "checks": [
+    {
+      "name": "cached dashboard matches independently recomputed MySQL facts",
+      "passed": true,
+      "durationMs": 534.58
+    },
+    {
+      "name": "two JVMs coalesce a 100-client cold burst",
+      "passed": true,
+      "durationMs": 188.93,
+      "requests": 100,
+      "dbLoads": 1
+    },
+    {
+      "name": "expired hotspot is rebuilt once across JVMs",
+      "passed": true,
+      "durationMs": 277.01,
+      "requests": 100,
+      "dbLoads": 1
+    },
+    {
+      "name": "warm cache preserves authentication and role checks",
+      "passed": true,
+      "durationMs": 45.1,
+      "blockedRequests": 5
+    },
+    {
+      "name": "committed JD and candidate writes invalidate the other JVM cache",
+      "passed": true,
+      "durationMs": 320.37,
+      "committedWrites": 3
+    },
+    {
+      "name": "busy rebuild returns bounded 503 without database stampede",
+      "passed": true,
+      "durationMs": 1111.14,
+      "status": 503,
+      "waitMs": 756.61,
+      "dbLoads": 0
+    },
+    {
+      "name": "Redis outage uses coalesced bounded database fallback",
+      "passed": true,
+      "durationMs": 939.57,
+      "requests": 200,
+      "dbLoads": 2,
+      "p95Ms": 109.25
+    },
+    {
+      "name": "Redis reconnect resumes shared cache reads",
+      "passed": true,
+      "durationMs": 2416.33,
+      "reconnectObservedMs": 2293.38
+    }
+  ],
+  "measurements": [
+    {
+      "concurrency": 20,
+      "requests": 1546,
+      "successful": 1546,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 1546
+      },
+      "elapsedSeconds": 12.085,
+      "successfulRps": 127.93,
+      "p50Ms": 152.43,
+      "p95Ms": 255.55,
+      "successfulP95Ms": 255.55,
+      "maxMs": 442.81,
+      "region": "dashboard",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 1546,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 50,
+      "requests": 1771,
+      "successful": 1771,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 1771
+      },
+      "elapsedSeconds": 12.177,
+      "successfulRps": 145.44,
+      "p50Ms": 345.19,
+      "p95Ms": 527.34,
+      "successfulP95Ms": 527.34,
+      "maxMs": 958.12,
+      "region": "dashboard",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 1771,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 100,
+      "requests": 2012,
+      "successful": 2012,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 2012
+      },
+      "elapsedSeconds": 12.429,
+      "successfulRps": 161.88,
+      "p50Ms": 595.61,
+      "p95Ms": 929.47,
+      "successfulP95Ms": 929.47,
+      "maxMs": 1213.69,
+      "region": "dashboard",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 2012,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 20,
+      "requests": 7046,
+      "successful": 7046,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 7046
+      },
+      "elapsedSeconds": 12.009,
+      "successfulRps": 586.75,
+      "p50Ms": 31.3,
+      "p95Ms": 56.06,
+      "successfulP95Ms": 56.06,
+      "maxMs": 129.08,
+      "region": "jobs",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 7046,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 50,
+      "requests": 9559,
+      "successful": 9559,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 9559
+      },
+      "elapsedSeconds": 12.027,
+      "successfulRps": 794.8,
+      "p50Ms": 60.25,
+      "p95Ms": 88.93,
+      "successfulP95Ms": 88.93,
+      "maxMs": 211.76,
+      "region": "jobs",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 9559,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 100,
+      "requests": 10324,
+      "successful": 10324,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 10324
+      },
+      "elapsedSeconds": 12.036,
+      "successfulRps": 857.76,
+      "p50Ms": 111.53,
+      "p95Ms": 152.92,
+      "successfulP95Ms": 152.92,
+      "maxMs": 341.33,
+      "region": "jobs",
+      "cacheEnabled": false,
+      "cacheMetrics": {
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "dbLoads": 10324,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 20,
+      "requests": 19208,
+      "successful": 19208,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 19208
+      },
+      "elapsedSeconds": 12.004,
+      "successfulRps": 1600.11,
+      "p50Ms": 9.91,
+      "p95Ms": 28.57,
+      "successfulP95Ms": 28.57,
+      "maxMs": 137.38,
+      "region": "dashboard",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 19208,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 50,
+      "requests": 43522,
+      "successful": 43522,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 43522
+      },
+      "elapsedSeconds": 12.002,
+      "successfulRps": 3626.16,
+      "p50Ms": 11.52,
+      "p95Ms": 29.41,
+      "successfulP95Ms": 29.41,
+      "maxMs": 68.82,
+      "region": "dashboard",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 43522,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 100,
+      "requests": 73422,
+      "successful": 73422,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 73422
+      },
+      "elapsedSeconds": 12.005,
+      "successfulRps": 6115.85,
+      "p50Ms": 14.86,
+      "p95Ms": 26.43,
+      "successfulP95Ms": 26.43,
+      "maxMs": 74.23,
+      "region": "dashboard",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 73422,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 20,
+      "requests": 16121,
+      "successful": 16121,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 16121
+      },
+      "elapsedSeconds": 12.009,
+      "successfulRps": 1342.4,
+      "p50Ms": 13.18,
+      "p95Ms": 24.53,
+      "successfulP95Ms": 24.53,
+      "maxMs": 99.75,
+      "region": "jobs",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 16121,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 50,
+      "requests": 17111,
+      "successful": 17111,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 17111
+      },
+      "elapsedSeconds": 12.018,
+      "successfulRps": 1423.83,
+      "p50Ms": 34.05,
+      "p95Ms": 42.4,
+      "successfulP95Ms": 42.4,
+      "maxMs": 122.79,
+      "region": "jobs",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 17111,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    },
+    {
+      "concurrency": 100,
+      "requests": 16840,
+      "successful": 16840,
+      "bodyErrors": 0,
+      "statuses": {
+        "200": 16840
+      },
+      "elapsedSeconds": 12.036,
+      "successfulRps": 1399.13,
+      "p50Ms": 69.79,
+      "p95Ms": 84.14,
+      "successfulP95Ms": 84.14,
+      "maxMs": 220.13,
+      "region": "jobs",
+      "cacheEnabled": true,
+      "cacheMetrics": {
+        "cacheHits": 16840,
+        "cacheMisses": 0,
+        "dbLoads": 0,
+        "coalescedRequests": 0,
+        "redisErrors": 0,
+        "rejectedRequests": 0,
+        "invalidations": 0,
+        "rejectedPublications": 0,
+        "fallbackHits": 0,
+        "corruptValues": 0
+      }
+    }
+  ],
+  "totalChecks": 8,
+  "passedChecks": 8,
+  "hostCpuQuota": "4 CPUs (400000/100000 cgroup quota)"
+}

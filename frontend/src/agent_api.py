@@ -32,7 +32,7 @@ def send_agent_message(
             "message": message,
             "userRole": user_role,
             "history": _compact_chat_history(history or []),
-            "pendingContext": pending_context or {},
+            "conversationId": (pending_context or {}).get("conversationId"),
         },
     )
     if not result.ok:
@@ -82,7 +82,7 @@ def send_agent_message(
             "auth_message": backend_state.get("authMessage", backend_state.get("auth_message", "")),
             "missing_slots": data.get("missingSlots", []),
         },
-        "pending_context": data.get("pendingContext", {}),
+        "pending_context": {"conversationId": data["conversationId"]} if data.get("conversationId") else data.get("pendingContext", {}),
     }
     formatted = _format_agent_reply(normalized)
     return ApiResult(
@@ -208,3 +208,10 @@ def _json_safe_value(value: Any, seen: set[int] | None = None) -> Any:
     if isinstance(value, (list, tuple, set)):
         return [_json_safe_value(item, seen) for item in value]
     return str(value)
+
+
+def confirm_agent_action(approval_id: str, version: str, token: str = "") -> ApiResult:
+    return _request(
+        "POST", f"/api/agent/approvals/{approval_id}/confirm",
+        timeout=AGENT_REQUEST_TIMEOUT, token=token, json={"version": version},
+    )

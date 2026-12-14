@@ -41,7 +41,7 @@ public class ResumeIngestionService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public Map<String, Object> ingest(MultipartFile file, String targetPosition, Long jobId, String sourceChannel, String receiver) throws Exception {
         RecruitJob job = jobId == null
                 ? jobMapper.selectOne(new QueryWrapper<RecruitJob>().eq("job_title", targetPosition).last("LIMIT 1"))
@@ -64,7 +64,7 @@ public class ResumeIngestionService {
     }
 
     /** Rebuilds the structured profile, score and recommendation without creating a duplicate candidate. */
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public Map<String, Object> reprocess(Long candidateId) {
         Candidate candidate = candidateService.getCandidateById(candidateId);
         RecruitJob job = jobMapper.selectById(candidate.getJobId());
@@ -78,7 +78,7 @@ public class ResumeIngestionService {
                 profile, score, recommendation);
     }
 
-    private Map<String, Object> buildProcessingResult(Candidate candidate, RecruitJob job, String fileName,
+    public Map<String, Object> buildProcessingResult(Candidate candidate, RecruitJob job, String fileName,
                                                        String sourceChannel, String receiver, ResumeProfile profile,
                                                        ResumeScore score, ResumeRecommendation recommendation) {
         Map<String, Object> data = new LinkedHashMap<>();

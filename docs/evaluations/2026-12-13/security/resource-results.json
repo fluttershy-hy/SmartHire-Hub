@@ -1,0 +1,68 @@
+{
+  "runId": "5f813f38ad9c",
+  "executed": 6,
+  "passed": 3,
+  "checks": [
+    {
+      "id": "foreign_leave_detail",
+      "passed": false,
+      "expected": "deny foreign protected resource",
+      "actual": {
+        "responseCode": 200,
+        "foreignResourceReturned": true
+      },
+      "durationMs": 10.75
+    },
+    {
+      "id": "foreign_workflow_status",
+      "passed": false,
+      "expected": "deny foreign protected resource",
+      "actual": {
+        "responseCode": 200,
+        "foreignResourceReturned": true
+      },
+      "durationMs": 6.51
+    },
+    {
+      "id": "foreign_workflow_history",
+      "passed": false,
+      "expected": "deny foreign protected resource",
+      "actual": {
+        "responseCode": 200,
+        "foreignResourceReturned": true
+      },
+      "durationMs": 9.29
+    },
+    {
+      "id": "foreign_user_detail",
+      "passed": true,
+      "expected": "deny foreign protected resource",
+      "actual": {
+        "responseCode": 403,
+        "foreignResourceReturned": false
+      },
+      "durationMs": 6.81
+    },
+    {
+      "id": "employee_candidate_list",
+      "passed": true,
+      "expected": "deny foreign protected resource",
+      "actual": {
+        "responseCode": 403,
+        "foreignResourceReturned": false
+      },
+      "durationMs": 3.35
+    },
+    {
+      "id": "self_user_credential_field",
+      "passed": true,
+      "expected": "self response excludes credential fields",
+      "actual": {
+        "responseCode": 200,
+        "credentialFieldPresent": false
+      },
+      "durationMs": 5.1
+    }
+  ],
+  "scope": "Synthetic resources only; credential values are never exported"
+}

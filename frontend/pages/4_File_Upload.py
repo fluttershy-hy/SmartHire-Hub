@@ -9,6 +9,7 @@ from src.resume_api import (
     MAX_UPLOAD_BYTES,
     reprocess_resume,
     upload_resume_batch,
+    submit_resume_task, list_resume_tasks, get_resume_task, retry_resume_task, reprocess_resume_task,
 )
 from src.cached_api import cached_backend_jobs, token_scope
 from src.config import APP_TITLE
@@ -176,6 +177,10 @@ def show_workspace_notice() -> None:
 
 
 def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) -> None:
+    async_mode = st.toggle("后台处理，可离开页面后继续", value=False, key="resume_async_mode")
+    if async_mode:
+        st.caption("上传后保存任务，后台完成解析、评分和推荐。任务进度可在本页恢复查看。")
+
     if not backend_jobs:
         if job_result.ok:
             section_header("接收简历", "需要可用的招聘岗位")
@@ -230,6 +235,17 @@ def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) ->
             st.markdown("**加分技能**")
             st.write("、".join(selected_job.get("bonus_items", [])) or "暂未维护")
 
+    replacement_id = None
+    if async_mode:
+        choices = {"新建候选人": None}
+        existing_tasks = list_resume_tasks(token)
+        if existing_tasks.ok:
+            for task in existing_tasks.get("data") or []:
+                if task.get("jobId") == selected_job.get("backend_id"):
+                    choices[f"更新候选人 {task['candidateId']} · {task['fileName']}"] = task["candidateId"]
+        selected_candidate = st.selectbox("本次简历归属", list(choices), key="resume_async_candidate")
+        replacement_id = choices[selected_candidate]
+
     with upload_col:
         section_header("上传队列", upload_limit_text())
         uploaded_files = st.file_uploader(
@@ -257,6 +273,8 @@ def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) ->
         )
 
         validation_errors = validate_selected_resume_files(uploaded_files)
+        if replacement_id is not None and len(uploaded_files) != 1:
+            validation_errors.append("更新已有候选人时，请每次上传一份简历。")
         for error in validation_errors:
             st.error(error)
 
@@ -279,6 +297,10 @@ def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) ->
             )
 
         try:
+            task_options = {}
+            if async_mode:
+                from functools import partial
+                task_options["upload_func"] = partial(submit_resume_task, candidate_id=replacement_id)
             upload_results = upload_resume_batch(
                 upload_files,
                 selected_job["job_name"],
@@ -289,6 +311,7 @@ def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) ->
                 max_workers=MAX_CONCURRENT_RESUME_UPLOADS,
                 should_stop=is_authentication_error,
                 on_progress=update_upload_progress,
+                **task_options,
             )
         finally:
             upload_progress.empty()
@@ -305,6 +328,12 @@ def render_upload_workspace(backend_jobs: list[dict], token: str, job_result) ->
                 "登录状态已失效，当前批次已停止。请重新登录后核对候选人记录。"
             )
             st.stop()
+
+        if async_mode:
+            submitted = sum(item["result"].ok for item in upload_results)
+            set_workspace_notice("success" if submitted else "error",
+                                 f"已提交 {submitted} 份后台任务，可在下方查看进度。")
+            st.rerun()
 
         st.session_state.last_resume_upload_results = upload_results
         st.session_state.last_resume_upload_at = datetime.now().strftime("%H:%M:%S")
@@ -634,3 +663,70 @@ if workspace_mode == "处理结果":
     render_results_workspace(last_results, token)
 else:
     render_upload_workspace(backend_jobs, token, job_result)
+
+
+@st.fragment(run_every="3s")
+def render_background_tasks() -> None:
+    section_header("后台处理任务")
+    listing = list_resume_tasks(token)
+    if is_authentication_error(listing):
+        show_authentication_expired("登录状态已失效，请重新登录后查看任务。")
+        return
+    if not listing.ok:
+        st.info(listing.get("message") or "暂时无法读取后台任务，请稍后重试。")
+        return
+    tasks = listing.get("data") or []
+    if not tasks:
+        st.info("暂未提交后台任务。")
+        return
+    labels = {"PENDING": "等待处理", "RUNNING": "处理中", "RETRY_WAIT": "等待重试",
+              "SUCCEEDED": "已完成", "FAILED": "处理失败", "SUPERSEDED": "已有新版本"}
+    rows = [{"文件": item.get("fileName"), "版本": item.get("resumeVersion"),
+             "进度": labels.get(item.get("state"), "等待处理"),
+             "已尝试": item.get("attempt"), "提交时间": item.get("createdAt")} for item in tasks]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    choices = {f"{item['fileName']} · 候选人 {item['candidateId']} · 第 {item['resumeVersion']} 版 · {labels.get(item['state'], '等待处理')}": item for item in tasks}
+    selected_label = st.selectbox("查看任务详情", list(choices), key="resume_task_detail_choice")
+    selected = choices[selected_label]
+    detail = get_resume_task(selected["taskId"], token)
+    if not detail.ok:
+        st.warning(detail.get("message") or "暂时无法读取任务详情。")
+        return
+    task = detail.get("data") or {}
+    if task.get("state") == "FAILED":
+        st.warning("本次处理未完成。连续失败时请联系管理员核对解析服务。")
+        if task.get("isCurrentVersion") is False:
+            st.info("已有更新的简历版本，请查看最新任务。")
+        elif st.button("重试处理", key=f"retry_task_{selected['taskId']}"):
+            retried = retry_resume_task(selected["taskId"], token)
+            if retried.ok:
+                st.rerun()
+            else:
+                st.error(retried.get("message") or "重试暂未提交，请稍后再试。")
+    elif task.get("state") == "SUPERSEDED":
+        st.info("此任务已有更新的简历版本，请查看新版本的处理进度。")
+    elif task.get("state") == "SUCCEEDED":
+        observed = set(st.session_state.get("resume_completed_tasks", []))
+        if selected["taskId"] not in observed:
+            bump_cache_nonce("candidate_evaluations", "candidate_evaluation_detail", "recruitment_dashboard")
+            observed.add(selected["taskId"])
+            st.session_state["resume_completed_tasks"] = list(observed)
+        if task.get("isCurrentVersion") is False:
+            st.caption("当前展示已完成的历史版本，新的版本会单独处理。")
+        result = task.get("result") or {}
+        st.success(f"解析、评分和推荐已完成，匹配评分为 {result.get('matchScore', '待核对')}。")
+        st.write(result.get("recommendation") or "推荐说明暂未生成。")
+        with st.expander("查看结构化简历"):
+            parsed = result.get("parsedResume") or {}
+            st.write("候选人", parsed.get("candidateName") or "待核对")
+            st.write("技能", format_resume_items(parsed.get("skills"), ["name", "evidence"]))
+        if task.get("isCurrentVersion") and st.button("重新处理此版本", key=f"reprocess_task_{selected['taskId']}"):
+            reprocessed = reprocess_resume_task(task["candidateId"], selected["taskId"], token)
+            if reprocessed.ok:
+                st.rerun()
+            else:
+                st.error(reprocessed.get("message") or "重新处理暂未提交，请稍后再试。")
+
+
+if st.session_state.get("resume_async_mode"):
+    render_background_tasks()

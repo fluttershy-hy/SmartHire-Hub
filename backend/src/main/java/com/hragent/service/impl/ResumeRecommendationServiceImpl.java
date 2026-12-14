@@ -24,6 +24,8 @@ import java.util.List;
 /** Creates an auditable recommendation from the locally extracted profile and score. */
 @Service
 public class ResumeRecommendationServiceImpl implements ResumeRecommendationService {
+    private final com.hragent.resume.tasks.ResumeVersionGuard versionGuard;
+
     
     private final CandidateMapper candidateMapper;
     private final RecruitJobMapper recruitJobMapper;
@@ -42,7 +44,8 @@ public class ResumeRecommendationServiceImpl implements ResumeRecommendationServ
                                            ResumeScoreService resumeScoreService,
                                            ResumeAgentClient resumeAgentClient,
                                            ObjectMapper objectMapper
-                                        ) {
+                                        , com.hragent.resume.tasks.ResumeVersionGuard versionGuard) {
+        this.versionGuard = versionGuard;
         this.candidateMapper = candidateMapper;
         this.recruitJobMapper = recruitJobMapper;
         this.resumeProfileMapper = resumeProfileMapper;
@@ -55,7 +58,10 @@ public class ResumeRecommendationServiceImpl implements ResumeRecommendationServ
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public ResumeRecommendation generateAndSave(Long candidateId) {
+
+        versionGuard.requirePublished(candidateId);
         Candidate candidate = requireCandidate(candidateId);
         RecruitJob job = requireJob(candidate.getJobId());
         ResumeProfile profile = findProfile(candidateId);
@@ -76,13 +82,23 @@ if (score == null) {
             recommendation.setCandidateId(candidateId);
             recommendation.setJobId(job.getId());
         }
+        ResumeRecommendation computed = generateSnapshot(candidate, job, profile, score);
+        computed.setId(recommendation.getId());
+        if (computed.getId() == null) recommendationMapper.insert(computed);
+        else recommendationMapper.updateById(computed);
+        return computed;
+    }
+
+    @Override
+    public ResumeRecommendation generateSnapshot(Candidate candidate, RecruitJob job, ResumeProfile profile, ResumeScore score) {
+        ResumeRecommendation recommendation = new ResumeRecommendation();
+        recommendation.setCandidateId(candidate.getId());
+        recommendation.setJobId(job.getId());
         ResumeExplainResultDTO explanation = requestExplanation(candidate, job, profile, score);
         recommendation.setRecommendationReason(explanation.getRecommendationReason());
         recommendation.setRiskNotesJson(toJson(explanation.getRiskNotes()));
         recommendation.setInterviewSuggestionsJson(toJson(explanation.getInterviewSuggestions()));
 
-        if (recommendation.getId() == null) recommendationMapper.insert(recommendation);
-        else recommendationMapper.updateById(recommendation);
         return recommendation;
     }
 

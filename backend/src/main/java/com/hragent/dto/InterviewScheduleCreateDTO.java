@@ -8,6 +8,8 @@ import java.time.LocalTime;
 /** Request for scheduling an interview at a specific confirmed time. */
 @Data
 public class InterviewScheduleCreateDTO {
+    private String idempotencyKey;
+
     private Long candidateId;
     private Long jobId;
     private Long interviewerId;

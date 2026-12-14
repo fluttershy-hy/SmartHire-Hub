@@ -37,6 +37,18 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class InterviewScheduleServiceTests {
+    private com.hragent.tools.ReservationStore reservationStore() {
+        var store = mock(com.hragent.tools.ReservationStore.class);
+        org.mockito.Mockito.lenient().when(store.previous(any())).thenReturn(null);
+        return store;
+    }
+
+    private Candidate candidate(Long jobId) {
+        Candidate value = new Candidate();
+        value.setJobId(jobId);
+        return value;
+    }
+
 
     @Test
     void createsConfirmedScheduleInsideInterviewerAvailability() {
@@ -47,14 +59,14 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
 
-        LocalDate date = LocalDate.of(2026, 7, 20);
+        LocalDate date = LocalDate.now().plusDays(2);
         InterviewerAvailability availability = new InterviewerAvailability();
         availability.setStartTime(LocalTime.of(9, 0));
         availability.setEndTime(LocalTime.of(12, 0));
-        when(candidateMapper.selectById(1L)).thenReturn(new Candidate());
+        when(candidateMapper.selectById(1L)).thenReturn(candidate(2L));
         when(jobMapper.selectById(2L)).thenReturn(new RecruitJob());
         when(userMapper.selectById(3L)).thenReturn(new SysUser());
         when(roomMapper.selectById(4L)).thenReturn(new InterviewRoom());
@@ -94,7 +106,7 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
         SysUser interviewer = new SysUser();
         interviewer.setId(3L);
@@ -121,9 +133,9 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
-        LocalDate date = LocalDate.of(2026, 7, 20);
+        LocalDate date = LocalDate.now().plusDays(2);
         InterviewerAvailability availability = new InterviewerAvailability();
         availability.setStartTime(LocalTime.of(9, 0));
         availability.setEndTime(LocalTime.of(13, 0));
@@ -152,17 +164,18 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
         InterviewSchedule schedule = new InterviewSchedule();
         schedule.setId(12L);
         schedule.setStatus("SCHEDULED");
         when(scheduleMapper.selectById(12L)).thenReturn(schedule);
+        when(scheduleMapper.update(any(), any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(1);
 
         InterviewSchedule result = service.cancelSchedule(12L);
 
         assertEquals("CANCELLED", result.getStatus());
-        verify(scheduleMapper).updateById(schedule);
+        verify(scheduleMapper).update(any(), any(com.baomidou.mybatisplus.core.conditions.Wrapper.class));
     }
 
     @Test
@@ -174,9 +187,9 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
-        LocalDate date = LocalDate.of(2026, 7, 20);
+        LocalDate date = LocalDate.now().plusDays(2);
         InterviewerAvailability availability = new InterviewerAvailability();
         availability.setStartTime(LocalTime.of(9, 0));
         availability.setEndTime(LocalTime.of(13, 0));
@@ -188,7 +201,7 @@ class InterviewScheduleServiceTests {
         occupied.setEndTime(LocalTime.of(10, 0));
         occupied.setDurationMinutes(60);
         occupied.setStatus("SCHEDULED");
-        when(candidateMapper.selectById(1L)).thenReturn(new Candidate());
+        when(candidateMapper.selectById(1L)).thenReturn(candidate(2L));
         when(jobMapper.selectById(2L)).thenReturn(new RecruitJob());
         when(userMapper.selectById(3L)).thenReturn(new SysUser());
         when(roomMapper.selectById(4L)).thenReturn(new InterviewRoom());
@@ -211,13 +224,13 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
-        LocalDate date = LocalDate.of(2026, 7, 20);
+        LocalDate date = LocalDate.now().plusDays(2);
         InterviewerAvailability availability = new InterviewerAvailability();
         availability.setStartTime(LocalTime.of(9, 0));
         availability.setEndTime(LocalTime.of(15, 0));
-        when(candidateMapper.selectById(1L)).thenReturn(new Candidate());
+        when(candidateMapper.selectById(1L)).thenReturn(candidate(2L));
         when(jobMapper.selectById(2L)).thenReturn(new RecruitJob());
         when(userMapper.selectById(3L)).thenReturn(new SysUser());
         when(roomMapper.selectById(4L)).thenReturn(new InterviewRoom());
@@ -241,9 +254,9 @@ class InterviewScheduleServiceTests {
         RecruitJobMapper jobMapper = mock(RecruitJobMapper.class);
         SysUserMapper userMapper = mock(SysUserMapper.class);
         InterviewScheduleServiceImpl service = new InterviewScheduleServiceImpl(
-                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper
+                availabilityMapper, roomMapper, scheduleMapper, candidateMapper, jobMapper, userMapper, reservationStore(), mock(com.hragent.cache.RecruitmentReadCache.class)
         );
-        LocalDate date = LocalDate.of(2026, 7, 20);
+        LocalDate date = LocalDate.now().plusDays(2);
         InterviewerAvailability availability = new InterviewerAvailability();
         availability.setStartTime(LocalTime.of(9, 0));
         availability.setEndTime(LocalTime.of(15, 0));
@@ -259,7 +272,7 @@ class InterviewScheduleServiceTests {
             scheduled.setStatus("SCHEDULED");
             fullyBooked.add(scheduled);
         }
-        when(candidateMapper.selectById(1L)).thenReturn(new Candidate());
+        when(candidateMapper.selectById(1L)).thenReturn(candidate(2L));
         when(jobMapper.selectById(2L)).thenReturn(new RecruitJob());
         when(userMapper.selectById(3L)).thenReturn(new SysUser());
         when(userMapper.selectById(4L)).thenReturn(new SysUser());

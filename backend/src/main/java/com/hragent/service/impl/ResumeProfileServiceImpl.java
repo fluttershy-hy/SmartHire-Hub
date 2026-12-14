@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ResumeProfileServiceImpl implements ResumeProfileService {
+    private final com.hragent.resume.tasks.ResumeVersionGuard versionGuard;
+
 
     private final CandidateMapper candidateMapper;
     private final RecruitJobMapper recruitJobMapper;
@@ -30,7 +32,8 @@ public class ResumeProfileServiceImpl implements ResumeProfileService {
                                     ResumeProfileMapper resumeProfileMapper,
                                     ResumeAgentClient resumeAgentClient,
                                     LocalResumeParser localResumeParser,
-                                    ObjectMapper objectMapper) {
+                                    ObjectMapper objectMapper, com.hragent.resume.tasks.ResumeVersionGuard versionGuard) {
+        this.versionGuard = versionGuard;
         this.candidateMapper = candidateMapper;
         this.recruitJobMapper = recruitJobMapper;
         this.resumeProfileMapper = resumeProfileMapper;
@@ -40,10 +43,13 @@ public class ResumeProfileServiceImpl implements ResumeProfileService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public ResumeProfile parseAndSave(Long candidateId) {
         if (candidateId == null) {
             throw new RuntimeException("候选人ID不能为空");
         }
+        versionGuard.requirePublished(candidateId);
+
 
         Candidate candidate = candidateMapper.selectById(candidateId);
         if (candidate == null) {

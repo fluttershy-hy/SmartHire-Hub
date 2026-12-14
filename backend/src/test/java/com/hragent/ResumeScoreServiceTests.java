@@ -28,7 +28,7 @@ class ResumeScoreServiceTests {
         ResumeProfileMapper profileMapper = mock(ResumeProfileMapper.class);
         ResumeScoreMapper scoreMapper = mock(ResumeScoreMapper.class);
         ResumeScoreServiceImpl service = new ResumeScoreServiceImpl(
-                candidateMapper, jobMapper, profileMapper, scoreMapper, new ObjectMapper());
+                candidateMapper, jobMapper, profileMapper, scoreMapper, new ObjectMapper(), mock(com.hragent.resume.tasks.ResumeVersionGuard.class), mock(com.hragent.cache.RecruitmentReadCache.class));
 
         Candidate candidate = new Candidate();
         candidate.setId(9L);

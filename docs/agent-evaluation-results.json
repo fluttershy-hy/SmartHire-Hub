@@ -1,0 +1,151 @@
+{
+  "runId": "c7972735de",
+  "auditSummary": {
+    "executions": 28,
+    "failures": 2,
+    "fallbackCount": 6,
+    "observedFallbackRate": 0.21428571428571427,
+    "tokenUsageAvailableCount": 0
+  },
+  "checks": [
+    {
+      "name": "employee_schedule_denied",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 160.91
+    },
+    {
+      "name": "missing_slots_followup",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 42.06
+    },
+    {
+      "name": "unconfirmed_write_blocked",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 230.79
+    },
+    {
+      "name": "wrong_version_denied",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 21.81
+    },
+    {
+      "name": "foreign_approval_denied",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 120.58
+    },
+    {
+      "name": "concurrent_confirmation_exactly_one",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 582.52
+    },
+    {
+      "name": "direct_request_idempotency",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 109.5
+    },
+    {
+      "name": "restart_replay_idempotent",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 7344.57
+    },
+    {
+      "name": "server_conversation_ownership",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 103.21
+    },
+    {
+      "name": "pending_approval_survives_restart",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 6675.82
+    },
+    {
+      "name": "replayed_result_permission_rechecked",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 350.14
+    },
+    {
+      "name": "two_instances_mixed_entry_overlap",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 415.62
+    },
+    {
+      "name": "resource_binding_validated",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 41.45
+    },
+    {
+      "name": "automatic_and_manual_share_locks",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 436.12
+    },
+    {
+      "name": "cancel_finish_conditional_transition",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 188.4
+    },
+    {
+      "name": "resume_extraction_and_saved_explanation",
+      "mode": "rules",
+      "passed": true,
+      "durationMs": 501.98
+    },
+    {
+      "name": "classifier_timeout_fallback",
+      "mode": "rules_fallback",
+      "passed": true,
+      "durationMs": 2033.28
+    },
+    {
+      "name": "unknown_model_tool_rejected",
+      "mode": "rules_fallback",
+      "passed": true,
+      "durationMs": 21.76
+    },
+    {
+      "name": "classifier_contract_route",
+      "mode": "classifier_contract_stub",
+      "passed": true,
+      "durationMs": 25.27
+    }
+  ],
+  "groups": {
+    "classifier_contract_stub": {
+      "executed": 1,
+      "passed": 1,
+      "taskSuccessRate": 1.0,
+      "p95CompletionMs": 25.27
+    },
+    "rules": {
+      "executed": 16,
+      "passed": 16,
+      "taskSuccessRate": 1.0,
+      "p95CompletionMs": 7344.57
+    },
+    "rules_fallback": {
+      "executed": 2,
+      "passed": 2,
+      "taskSuccessRate": 1.0,
+      "p95CompletionMs": 2033.28
+    }
+  },
+  "duplicateRecords": 0,
+  "resumeFieldAccuracy": 1.0,
+  "savedExplanationConsistency": true,
+  "fallbackScenarioSuccessRate": 1.0,
+  "realModelEvaluation": "unrun"
+}

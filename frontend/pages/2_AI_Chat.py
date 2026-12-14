@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from src.agent_api import ask_agent
+from src.agent_api import ask_agent, confirm_agent_action
 from src.config import APP_TITLE
 from src.state import (
     expire_and_redirect,
@@ -78,8 +78,14 @@ apply_global_styles()
 sidebar_user_summary("pages/2_AI_Chat.py")
 
 
+FIELD_LABELS.update({
+    "interviewDate": "面试日期", "startTime": "开始时间", "durationMinutes": "时长（分钟）",
+    "operation": "操作", "request": "请求内容",
+})
+
 def start_new_chat() -> None:
     st.session_state.agent_pending_context = {}
+    st.session_state["agent_approval"] = None
     st.session_state.agent_last_state = {}
     st.session_state.agent_chat_in_flight = False
     st.session_state.chat_messages = initial_chat_messages()
@@ -136,6 +142,10 @@ def build_chat_reply(message: str, history: list[dict] | None = None) -> dict:
 
     pending_context = reply.get("pending_context")
     st.session_state.agent_pending_context = pending_context if isinstance(pending_context, dict) else {}
+    approval = reply.get("approval")
+    st.session_state["agent_approval"] = (
+        {**approval, "display": reply.get("payload", {})} if isinstance(approval, dict) else None
+    )
     return reply
 
 
@@ -345,3 +355,24 @@ if prompt and prompt.strip():
         finally:
             st.session_state.agent_chat_in_flight = False
         st.rerun()
+
+
+approval = st.session_state.get("agent_approval")
+if isinstance(approval, dict) and approval.get("approvalId"):
+    st.info("请核对待执行方案。确认后将提交执行。")
+    render_business_table(approval.get("display", {}), f"approval_details_{approval['approvalId']}")
+    if st.button("确认执行方案", key=f"approve_{approval['approvalId']}"):
+        confirmation = confirm_agent_action(
+            approval["approvalId"], approval["version"], token=st.session_state.get("token", "")
+        )
+        if confirmation.ok:
+            st.session_state["agent_approval"] = None
+            data = confirmation.get("data") or {}
+            st.session_state.chat_messages.append({
+                "role": "assistant", "content": {
+                    "ok": True, "summary": data.get("reply", "已执行。"), "payload": data.get("payload", {})
+                }
+            })
+            st.rerun()
+        else:
+            st.error(confirmation.get("message", "操作暂未完成，请稍后重试。"))

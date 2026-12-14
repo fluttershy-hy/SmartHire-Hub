@@ -259,3 +259,43 @@ def match_resume(candidate_name: str, target_position: str, token: str = "") -> 
             "status_code": result.get("status_code"),
         }
     )
+
+
+def submit_resume_task(
+    file_name: str, file_bytes: bytes, target_position: str, source_channel: str,
+    receiver: str, token: str = "", job_id: int | None = None,
+    *, candidate_id: int | None = None, idempotency_key: str | None = None,
+) -> ApiResult:
+    import hashlib
+    import json
+    validation = _validate_upload_file(file_name, file_bytes, "简历文件")
+    if validation is not None:
+        return validation
+    if not token:
+        return ApiResult({"ok": False, "message": "请先登录后再提交简历。", "data": None})
+    metadata = json.dumps([job_id, candidate_id, _safe_file_name(file_name), source_channel, receiver],
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    stable_key = "upload-v1-" + hashlib.sha256(metadata + file_bytes).hexdigest()
+    data = {"jobId": str(job_id or ""), "sourceChannel": source_channel, "receiver": receiver,
+            "idempotencyKey": idempotency_key or stable_key}
+    if candidate_id is not None:
+        data["candidateId"] = str(candidate_id)
+    return _request("POST", "/api/resume/tasks", token=token,
+                    files={"file": (_safe_file_name(file_name), file_bytes)}, data=data, timeout=20)
+
+
+def list_resume_tasks(token: str) -> ApiResult:
+    return _request("GET", "/api/resume/tasks", token=token, timeout=10)
+
+
+def get_resume_task(task_id: str, token: str) -> ApiResult:
+    return _request("GET", f"/api/resume/tasks/{task_id}", token=token, timeout=10)
+
+
+def retry_resume_task(task_id: str, token: str) -> ApiResult:
+    return _request("POST", f"/api/resume/tasks/{task_id}/retry", token=token, timeout=10)
+
+
+def reprocess_resume_task(candidate_id: int, source_task_id: str, token: str) -> ApiResult:
+    return _request("POST", f"/api/resume/tasks/reprocess/{candidate_id}", token=token,
+                    json={"idempotencyKey": f"reprocess-v1-{source_task_id}"}, timeout=10)

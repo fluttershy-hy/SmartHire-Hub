@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SmartHire-Hub 后端面试复习手册，包含实际代码链路、交互演示和面试追问。"><title>SmartHire-Hub · 后端面试复习</title><style>
+:root{--bg:#f5f4ee;--paper:#fffefa;--ink:#1c302c;--muted:#61716c;--line:#d9dfd7;--green:#20594b;--light:#eaf1e9;--accent:#b76038;--soft:#fcf0e8;--radius:14px;--nav:254px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:105px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c68d54;outline-offset:3px}button{cursor:pointer;border:1px solid var(--green);color:white;background:var(--green);border-radius:8px;padding:9px 16px;font-size:14px;line-height:1.5;transition:background .15s,transform .15s}button:hover{background:#153f35}button:disabled{opacity:.5;cursor:default}button.secondary{background:transparent;color:var(--green);border-color:#bdcbc1}button.secondary:hover{background:var(--light)}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:3px}p{margin:12px 0 20px}h1,h2,h3{line-height:1.35;letter-spacing:-.025em}h1{font-size:clamp(34px,4vw,58px);font-weight:650;margin:14px 0 22px;max-width:850px}h2{font-size:30px;margin:0 0 14px;font-weight:650}h3{font-size:20px;margin:34px 0 14px;font-weight:650}small,.muted{color:var(--muted);font-size:13px}.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:600}code,.mono,pre{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}code{font-size:.86em;background:#edf0e8;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{overflow:auto;font-size:12px;line-height:1.75;background:#162f29;color:#e2eee3;border-radius:9px;padding:20px;max-height:470px;white-space:pre}pre code{background:transparent;color:inherit;padding:0;overflow-wrap:normal;font-size:inherit}li{padding-left:3px;margin:8px 0}ul,ol{padding-left:24px}strong{font-weight:650}hr{border:0;border-top:1px solid var(--line)}[hidden]{display:none!important}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--nav);z-index:30;background:#ecefe6;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 19px 20px}.brand{display:block;text-decoration:none;color:var(--ink);font-size:19px;letter-spacing:-.04em;font-weight:700;margin:0 10px 6px}.sidebar>p{font-size:12px;color:var(--muted);margin:0 10px 24px}.sidebar nav{overflow:auto;min-height:0;flex:1;scrollbar-width:thin}.sidebar nav a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:#4b5e56;padding:8px 12px;font-size:13px;border-radius:7px;margin:2px 0;line-height:1.55}.sidebar nav a:hover{background:#e1e7dc}.sidebar nav a.active{background:var(--green);color:#fff}.nav-check{font-size:12px;margin-left:5px}.progress-box{border-top:1px solid #cdd6c8;margin-top:18px;padding:17px 10px 0;font-size:12px;color:var(--muted)}.progress-track{height:5px;border-radius:5px;background:#d6dfd0;margin:10px 0}.progress-track span{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .2s}.main{margin-left:var(--nav)}.toolbar{position:sticky;top:0;z-index:20;background:rgba(245,244,238,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px 4.5%;display:flex;align-items:center;gap:14px}.search-area{position:relative;flex:1;max-width:650px}.search-area input{width:100%;border:1px solid #cbd4c9;background:var(--paper);padding:10px 14px;border-radius:8px;font-size:14px;color:var(--ink)}.search-results{position:absolute;top:54px;left:0;right:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 15px 40px #18352622;padding:8px;max-height:65vh;overflow:auto}.search-results button{display:block;text-align:left;background:transparent;color:var(--ink);border:0;width:100%;padding:10px 12px;line-height:1.5}.search-results button:hover{background:var(--light)}.search-results button small{display:block;font-size:11px;margin-top:3px}.toolbar .secondary{white-space:nowrap;font-size:12px}.menu-button{display:none}.hero{max-width:1100px;margin:0 auto;padding:64px 6% 52px}.hero p{max-width:760px;font-size:17px;color:#53665d;line-height:1.9}.hero-foot{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:21px;margin-top:28px;font-size:12px;color:var(--muted)}.hero-foot a{text-decoration:none}.hero-foot span{display:flex;gap:5px;align-items:center}.hero .button-row{margin-top:25px}.hero .button-link{padding:10px 18px;background:var(--green);color:white;border-radius:8px;text-decoration:none;font-size:14px}.hero .button-link.secondary{background:transparent;border:1px solid #bdcbc1;color:var(--green)}article{max-width:1100px;margin:0 auto;padding:0 6% 70px}.chapter{padding:46px 0 42px;border-top:1px solid var(--line);scroll-margin-top:100px}.chapter-lead{font-size:17px;color:var(--muted);max-width:780px;margin:0 0 30px}.chapter-body{max-width:900px}.mastery{display:flex;align-items:center;gap:9px;color:var(--green);font-size:13px;border-top:1px dashed #cbd4c7;margin-top:32px;padding-top:18px}.mastery input{accent-color:var(--green);width:17px;height:17px}.pitch{background:var(--paper);border-left:3px solid var(--green);padding:25px 30px;border-radius:0 12px 12px 0}.pitch p{margin-bottom:12px}.callout{background:var(--light);border-radius:10px;padding:19px 23px;margin:26px 0}.callout strong{font-size:14px}.callout p{font-size:14px;line-height:1.85;margin:6px 0 0}.table-wrap{overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper)}table{width:100%;border-collapse:collapse;text-align:left;min-width:540px;font-size:14px}th{background:#eef2e9;color:#3c554a;font-size:12px;font-weight:650;padding:13px 16px}td{padding:15px 16px;vertical-align:top;border-top:1px solid #e2e7dd;line-height:1.8}td:first-child{font-weight:600;min-width:105px}details{border:1px solid var(--line);background:var(--paper);border-radius:10px;margin:12px 0}summary{cursor:pointer;padding:15px 18px;font-size:14px;color:#345347;font-weight:600;line-height:1.7}details[open]>summary{border-bottom:1px solid var(--line)}details>div{padding:18px 22px}details.source{background:transparent}details.source summary{font-size:11px;overflow-wrap:anywhere;color:var(--muted);font-weight:500}details.source pre{margin:12px}.flow{display:flex;align-items:stretch;gap:8px;overflow:auto;padding:10px 0 18px}.flow span{display:flex;flex-direction:column;justify-content:center;background:var(--light);padding:14px 15px;min-width:105px;text-align:center;border-radius:8px;font-size:13px;line-height:1.55}.flow b{display:flex;align-items:center;color:#7a9384;font-size:17px}.architecture{padding:26px;background:var(--paper);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;flex-direction:column;gap:11px}.architecture button{color:var(--ink);background:var(--light);border-color:#cbd8ca;width:100%;max-width:430px;font-size:16px;padding:18px}.architecture button:hover{background:#dce9dc}.architecture button small{display:block;font-size:12px;margin-top:4px}.architecture>span{font-size:11px;color:var(--muted)}.arch-bottom{display:flex;gap:12px;width:100%;justify-content:center}.arch-bottom button{max-width:260px;font-size:14px}.explanation{background:#eaf0e6;border-radius:8px;padding:16px 20px;font-size:14px;margin:16px 0;min-height:64px}.steps>li{padding-left:8px;margin:20px 0}.steps p{margin:6px 0 14px;font-size:15px}.formula{background:#1e493d;color:#eaf3e8;border-radius:10px;padding:22px 24px;font-family:Consolas,"PingFang SC",monospace;font-size:16px;line-height:1.8;margin:24px 0}.interactive{background:var(--paper);border:1px solid #c8d8c9;border-radius:var(--radius);padding:25px 28px;margin:28px 0;box-shadow:0 3px 0 #e4e9dd}.interactive h3{margin:0 0 10px}.interactive>p{font-size:13px;color:var(--muted)}label{font-size:13px;color:#455b4f}label>input:not([type=checkbox]),label>select{display:block;width:100%;margin:7px 0 10px}input:not([type=range]),select{background:#fffefa;border:1px solid #c4cfc3;border-radius:6px;padding:8px 11px;color:var(--ink);min-width:0}input[type=range]{accent-color:var(--green);width:100%;margin:12px 0 8px}.score-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px 26px;margin-top:20px}.score-controls output{float:right;font-family:Consolas,monospace;color:var(--green)}.score-result{border-top:1px solid var(--line);padding-top:20px;margin-top:18px;display:flex;gap:20px;align-items:baseline}.score-result strong{font:48px/1.2 Georgia,serif;color:var(--green)}.score-result span{font-size:14px}.interactive .mono{font-size:11px;overflow-wrap:anywhere}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:18px}.button-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.saved-plan{white-space:pre-line;border:1px dashed #a8bca8;background:var(--light);padding:17px 20px;font-size:14px;border-radius:9px;margin:20px 0}.check{display:flex;align-items:center;gap:7px;margin-top:8px}.check input{accent-color:var(--green)}#confirmation-controls{max-width:560px}.record-count{font-size:13px!important}.record-count strong{font-size:25px;margin-left:12px;color:var(--green)}.lanes{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}.lanes>div{border-left:3px solid var(--green);background:var(--light);padding:16px 19px;border-radius:0 8px 8px 0}.lanes>div+div{border-color:var(--accent)}.lanes p{margin:8px 0 0;font-size:13px;min-height:49px}.timeline{margin:28px 0 15px}.time-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:10px}.time-lane{height:48px;position:relative;background:repeating-linear-gradient(90deg,#e7eadd 0,#e7eadd 1px,transparent 1px,transparent 16.666%);border:1px solid #e0e5d9;margin-bottom:8px;border-radius:6px}.time-bar{position:absolute;top:8px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;white-space:nowrap}.time-bar.old{left:33.333%;width:16.666%;background:var(--green)}.time-bar.new{background:var(--accent)}.evidence-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.evidence-grid>div{padding:21px 18px;background:var(--light);border-radius:10px}.evidence-grid strong{display:block;font:37px/1.4 Georgia,serif;color:var(--green)}.evidence-grid span{font-size:11px;color:var(--muted);line-height:1.7;display:block;margin-top:5px}.practice-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.practice-controls label{min-width:170px}.practice-controls select{margin-bottom:0}.qa-card .topic{font-size:10px;color:var(--muted);display:block;font-weight:500}.qa-card .answer p{font-size:14px;line-height:1.9;margin:0 0 16px}.qa-card .follow{background:#f2f4ed;padding:12px 15px;font-size:13px;border-radius:7px}.qa-card .chapter-link{font-size:12px;display:inline-block;margin-top:16px}.empty{padding:12px 16px;color:var(--muted);font-size:13px}.footer{padding:25px 0 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.mobile-close{display:none}
+@media(min-width:1450px){:root{--nav:276px}.sidebar nav a{font-size:14px}.hero{padding-top:80px}body{font-size:17px}}
+@media(max-width:1050px){:root{--nav:220px}.sidebar{padding:24px 12px 18px}.sidebar nav a{font-size:12px}.hero{padding-top:42px}.toolbar{padding:12px 5%}.toolbar .secondary{font-size:11px;padding:10px}article{padding-left:5%;padding-right:5%}.hero{padding-left:5%;padding-right:5%}.arch-bottom{flex-direction:column}.arch-bottom button{max-width:none}h2{font-size:26px}.evidence-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:270px;box-shadow:none}.sidebar.mobile-open{transform:translateX(0);box-shadow:12px 0 60px #173e3220}.main{margin-left:0}.menu-button{display:block;padding:9px 10px;flex-shrink:0}.toolbar{padding:10px 16px;gap:8px}.toolbar .print-button{display:none}.search-area input{font-size:12px;padding:10px}.hero{padding:36px 23px 34px}.hero p{font-size:15px}.hero-foot{gap:10px 20px}.hero .button-row{gap:8px}.hero .button-link{font-size:12px}.chapter{padding-top:34px}article{padding-left:23px;padding-right:23px}.chapter-lead{font-size:15px;margin-bottom:24px}h2{font-size:25px}h3{font-size:18px}.pitch{padding:20px 23px}.pitch p{font-size:15px}.interactive{padding:20px 18px}.score-controls{column-gap:20px}.form-grid{grid-template-columns:1fr}.lanes{grid-template-columns:1fr}.architecture{padding:18px}.evidence-grid{gap:9px}.table-wrap{margin-left:0;margin-right:0}.practice-controls button{font-size:12px}.practice-controls label{width:100%}body{font-size:15px}.callout{padding:17px 19px}pre{font-size:10px;padding:14px}.mobile-close{display:block;background:transparent;color:var(--green);border-color:#bdcbc1;font-size:12px;margin:12px 10px}.sidebar>p{margin-bottom:12px}.formula{padding:18px;font-size:14px}.flow span{min-width:90px;padding:12px;font-size:12px}html{scroll-padding-top:90px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:white;font:11pt/1.6 sans-serif;color:#111}.sidebar,.toolbar,.button-row,.mastery,.hero .button-link,.practice-controls,.interactive,.source,.progress-box,.architecture button{display:none!important}.main{margin:0}.hero,article{max-width:none;padding:0}.hero{margin-bottom:20px}.hero h1{font-size:27pt}.chapter{padding:20px 0;break-inside:auto}.chapter h2{font-size:19pt}.chapter h3{font-size:14pt}h2,h3,summary{break-after:avoid}.callout,.pitch,.table-wrap,.qa-card{break-inside:avoid;box-shadow:none}.qa-card{display:block!important}.hero-foot{display:none}details{border:0}.qa-card>summary{padding:12px 0 0}.qa-card>div{padding:8px 0 15px}.table-wrap{overflow:visible}table{font-size:9pt;min-width:0}.evidence-grid strong{font-size:25pt}a{color:#111;text-decoration:none}.architecture>span{display:none}.architecture{padding:0;border:0}.formula{background:#eee;color:#111}pre{white-space:pre-wrap}.footer{font-size:9pt}}
+</style></head><body>
+<aside class="sidebar" id="sidebar"><a class="brand" href="#top">SmartHire-Hub</a><p>后端面试复习 · 当前代码讲解</p><nav aria-label="章节目录"><a href="#overview"><span>先把项目讲清楚</span><span class="nav-check" data-done="overview"></span></a><a href="#architecture"><span>架构与真实调用路径</span><span class="nav-check" data-done="architecture"></span></a><a href="#data"><span>数据模型与索引</span><span class="nav-check" data-done="data"></span></a><a href="#intake"><span>简历接收与结构化</span><span class="nav-check" data-done="intake"></span></a><a href="#scoring"><span>评分规则与可解释性</span><span class="nav-check" data-done="scoring"></span></a><a href="#tools"><span>Agent 工具执行边界</span><span class="nav-check" data-done="tools"></span></a><a href="#approval"><span>确认、重放与幂等</span><span class="nav-check" data-done="approval"></span></a><a href="#concurrency"><span>跨实例预约与时间冲突</span><span class="nav-check" data-done="concurrency"></span></a><a href="#security"><span>认证、授权与传统业务</span><span class="nav-check" data-done="security"></span></a><a href="#rag"><span>Python Agent 与 RAG 协作</span><span class="nav-check" data-done="rag"></span></a><a href="#resume-async"><span>异步简历与故障恢复</span><span class="nav-check" data-done="resume-async"></span></a><a href="#recruitment-cache"><span>Redis 缓存与读并发</span><span class="nav-check" data-done="recruitment-cache"></span></a><a href="#observability"><span>追踪、审计与超时</span><span class="nav-check" data-done="observability"></span></a><a href="#evidence"><span>测试证据怎样讲</span><span class="nav-check" data-done="evidence"></span></a><a href="#review"><span>下一轮完善与面试取舍</span><span class="nav-check" data-done="review"></span></a><a href="#practice"><span>面试追问与自测</span><span class="nav-check" data-done="practice"></span></a><a href="#route"><span>七天复习与代码阅读顺序</span><span class="nav-check" data-done="route"></span></a></nav><div class="progress-box"><span id="progress-label"></span><div class="progress-track"><span id="progress-fill"></span></div><span>掌握进度保存在本机浏览器</span></div><button class="mobile-close" id="menu-close">收起目录</button></aside>
+<div class="main"><header class="toolbar"><button class="menu-button secondary" id="menu-toggle" aria-controls="sidebar" aria-expanded="false">目录</button><div class="search-area"><label for="search" hidden>搜索章节、追问或类名</label><input id="search" type="search" placeholder="搜索章节、追问或类名" autocomplete="off" aria-controls="search-results"><div id="search-results" class="search-results" hidden aria-label="搜索结果"></div></div><button id="print" class="secondary print-button">打印 / 存为 PDF</button></header>
+<main id="top"><div class="hero"><span class="eyebrow">项目理解与面试表达</span><h1>SmartHire-Hub<br>后端面试复习</h1><p>沿着一份简历和一次面试预约，理解业务规则、Agent 执行边界、数据库事务与并发控制。每章都可以回到真实代码，再用追问检验理解。</p><div class="button-row"><a href="#overview" class="button-link">从项目介绍开始</a><a href="#practice" class="button-link secondary">进入面试自测</a></div><div class="hero-foot"><span>15 个章节 · 42 道追问</span><span>3 组本地交互演练</span><span>代码与证据快照 2026-12-09</span></div></div><article><section class="chapter" id="overview"><h2>先把项目讲清楚</h2><p class="chapter-lead">从业务目标、个人职责和一条完整链路开始，随后再展开技术细节。</p><div class="chapter-body">
+<div class="pitch"><span class="eyebrow">90 秒项目介绍</span><p>我负责智聘云枢的全部业务后端。项目面向企业 HR，把岗位管理、简历接收、候选人评估、面试安排和招聘看板串成完整流程，同时提供请假审批、薪资权限查询和制度问答。</p><p>后端使用 Java 17、Spring Boot、MyBatis-Plus 和 MySQL。Python Agent 提供简历结构化、意图分类和推荐说明，Java 执行业务校验、评分及持久化。近期我把聊天入口接入统一工具执行层，加入数据库中的对话状态、权限校验、版本绑定的人工作业确认和幂等执行，并统一了多套排期入口。</p><p>排期部分通过资源与日期行锁，在同一事务里完成冲突检查与预约写入。验证时启动两个共享 MySQL 的独立 JVM，测试了重叠预约、重复确认和重启重放。最新记录中 19 个业务与故障场景通过，重复预约为 0。</p></div>
+<h3>按这条链路展开</h3><div class="flow"><span>HR 登录</span><b>→</b><span>建立岗位</span><b>→</b><span>上传简历</span><b>→</b><span>解析与评分</span><b>→</b><span>生成排期方案</span><b>→</b><span>确认后预约</span></div>
+<h3>你需要准备的三种讲法</h3><ul><li><strong>30 秒</strong>　业务问题、技术栈、你的职责、一个最熟悉的难点。</li><li><strong>3 分钟</strong>　走完上述链路，再讲工具执行的权限和确认，以及排期的事务与幂等。</li><li><strong>10 分钟</strong>　打开核心函数，解释数据库读写顺序、失败分支、并发测试和当前局限。</li></ul>
+<p>本页依据当前工作区代码及 2026 年 12 月 9 日保存的测试结果编写。Java 后端、Python Agent 和 RAG 的内部职责在后续章节分别展开，讲述时可按自己的实际实现经历补充决策过程。</p>
+</div><label class="mastery"><input type="checkbox" data-chapter="overview">已能脱稿讲解这一章</label></section><section class="chapter" id="architecture"><h2>架构与真实调用路径</h2><p class="chapter-lead">先找出前端现在调用的入口，再解释各组件为什么存在。</p><div class="chapter-body">
+<div class="architecture" role="group" aria-label="点击组件查看职责">
+<button data-component="frontend">Streamlit 前端<small>页面、会话、接口适配</small></button><span>HTTP + Bearer</span>
+<button data-component="java">Spring Boot 后端<small>认证、业务、工具执行</small></button><span>事务 / HTTP</span>
+<div class="arch-bottom"><button data-component="mysql">MySQL<small>业务数据、方案、锁、审计</small></button><button data-component="python">Python Agent<small>解析、说明、意图分类</small></button><button data-component="rag">RAG 知识库<small>文档、检索、来源</small></button></div>
+</div><div id="component-detail" class="explanation" aria-live="polite">点击一个组件，查看调用方向和职责。</div>
+<h3>当前聊天主线</h3><p>Streamlit 的 agent_api.py 调用 <code>POST /api/agent/chat</code>。AgentController 把认证身份绑定到请求，AgentServiceImpl 选择注册工具，ToolExecutor 处理执行边界。工具再调用评分、请假、排期等 Java 领域服务。Python 的解析、解释、分类和制度查询接口通过 HTTP 接入。</p>
+<h3>代码库里的两条编排路径</h3><p>Python workflow.py 包含 LangGraph 图，节点依次完成意图识别、权限检查、必需槽位检查、选工具、执行和生成回答。当前主聊天接口的业务编排发生在 Java AgentServiceImpl。介绍架构时要把前端真实入口、Java 工具分派和 Python 图各自的位置说清楚。</p>
+<h3>为什么这样划分</h3><ul><li>结构化解析和自然语言解释方便迭代模型能力。</li><li>评分、排期和权限放在确定的业务服务里，普通接口与聊天入口共享规则。</li><li>MySQL 保存需要跨请求、跨实例保持一致的状态。</li><li>RestTemplate 与分类器 HttpClient 有明确超时，模型服务失败后走既有降级路径。</li></ul>
+<details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/controller/AgentController.java · L26</summary><pre><code>  26      public Result&lt;Map&lt;String, Object&gt;&gt; chat(@RequestBody AgentChatDTO agentChatDTO, HttpServletRequest request) {
+  27          AuthenticatedUser user = CurrentUser.require(request);
+  28          agentChatDTO.setUserId(user.id());
+  29          agentChatDTO.setUserRole(user.role());
+  30          Map&lt;String, Object&gt; result = agentService.chat(agentChatDTO);
+  31          return Result.success(result);
+  32      }
+  33
+  34      public record Confirmation(String version) {}
+  35  </code></pre></details><details class="source"><summary>阅读代码 · agent_workflow/backend/agent/workflow.py · L268</summary><pre><code> 268      graph = StateGraph(AgentState)
+ 269
+ 270      graph.add_node(&quot;recognize_intent&quot;, recognize_intent)
+ 271      graph.add_node(&quot;check_permission&quot;, check_permission)
+ 272      graph.add_node(&quot;check_required_slots&quot;, check_required_slots)
+ 273      graph.add_node(&quot;select_tool&quot;, select_tool)
+ 274      graph.add_node(&quot;run_tool&quot;, run_selected_tool)
+ 275      graph.add_node(&quot;generate_answer&quot;, generate_answer)
+ 276
+ 277      graph.set_entry_point(&quot;recognize_intent&quot;)
+ 278      graph.add_edge(&quot;recognize_intent&quot;, &quot;check_permission&quot;)
+ 279      graph.add_edge(&quot;check_permission&quot;, &quot;check_required_slots&quot;)
+ 280      graph.add_edge(&quot;check_required_slots&quot;, &quot;select_tool&quot;)
+ 281      graph.add_conditional_edges(
+ 282          &quot;select_tool&quot;,
+ 283          route_after_tool_selection,
+ 284          {
+ 285              &quot;run_tool&quot;: &quot;run_tool&quot;,
+ 286              &quot;generate_answer&quot;: &quot;generate_answer&quot;,
+ 287          },
+ 288      )
+ 289      graph.add_edge(&quot;run_tool&quot;, &quot;generate_answer&quot;)
+ 290      graph.add_edge(&quot;generate_answer&quot;, END)
+ 291
+ 292      return graph.compile()
+ 293
+ 294
+ 295  def run_agent(</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="architecture">已能脱稿讲解这一章</label></section><section class="chapter" id="data"><h2>数据模型与索引</h2><p class="chapter-lead">能画出实体关系，再说明每个唯一约束保护的业务含义。</p><div class="chapter-body"><div class="table-wrap"><table><thead><tr><th>数据组</th><th>主要表与关系</th><th>需要理解的约束</th></tr></thead><tbody><tr><td>用户与组织</td><td>sys_user；manager_id 指向直属主管</td><td>username 唯一，主管关系用于薪资权限与请假审批人</td></tr><tr><td>岗位与候选人</td><td>recruit_job → candidate</td><td>岗位标题唯一；candidate 按 job_id、name 建索引</td></tr><tr><td>结构化与评分</td><td>candidate → resume_profile / resume_score</td><td>两个表分别以 candidate_id 唯一；档案与评分可重算</td></tr><tr><td>推荐说明</td><td>resume_recommendation</td><td>candidate_id + job_id 唯一，说明对应岗位</td></tr><tr><td>面试资源</td><td>interview_room / interviewer_availability / interview_schedule</td><td>排期按候选人、面试官、会议室与日期建组合索引</td></tr><tr><td>请假流程</td><td>leave_request → workflow_instance → workflow_record</td><td>业务类型 + 业务 ID 唯一；待办按审批人、状态、时间检索</td></tr><tr><td>薪资</td><td>salary_record</td><td>user_id + salary_month 唯一，避免一个月重复记录</td></tr><tr><td>Agent 状态</td><td>agent_conversation / agent_approval / agent_tool_audit</td><td>对话归属、保存方案、执行证据</td></tr><tr><td>并发预约</td><td>interview_resource_lock / interview_request</td><td>资源类型 + ID + 日期唯一；request_key 唯一</td></tr></tbody></table></div>
+<h3>用一名候选人串起查询</h3><p>candidate 关联岗位；resume_profile 保存教育、技能、项目和经历等结构化字段；resume_score 保存分项、总分与筛选状态；resume_recommendation 保存解释、风险及面试建议；interview_schedule 保存具体资源与时段。列表或详情接口可以聚合它们，减少前端理解业务表的负担。</p>
+<h3>索引应该怎样解释</h3><p>按会议室检查某天的冲突时，先用 room_id、interview_date 缩小候选记录，再判断状态和时间区间。业务查询索引帮助定位记录；resource_lock 的复合主键承担稳定锁对象的作用。二者共同参与预约流程。</p>
+<h3>JSON 字段的取舍</h3><p>结构化简历使用 JSON 文本，便于接收不同解析器输出和保留证据。大量按技能组合筛选时，文本结构需要额外解析。后续可把高频检索字段规范化或建立合适索引，同时保存原始结构化结果以便追溯。</p>
+<aside class="callout note"><strong>并发更新需要另看实现</strong><p>评分服务保留唯一约束，并统一获取候选人版本行锁。异步发布也获取同一锁；最新异步版本尚未发布时，旧写入口会拒绝执行，避免并发首次写入和新旧版本交叉覆盖。</p></aside><details class="source"><summary>阅读代码 · backend/db/hr_agent_mysql.sql · L70</summary><pre><code>  70  CREATE TABLE IF NOT EXISTS resume_score (
+  71    id BIGINT NOT NULL AUTO_INCREMENT,
+  72    candidate_id BIGINT NOT NULL,
+  73    job_id BIGINT NOT NULL,
+  74    skill_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  75    project_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  76    experience_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  77    education_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  78    bonus_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  79    deduction_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  80    final_score DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  81    screening_status VARCHAR(32) NOT NULL DEFAULT &#x27;PENDING_REVIEW&#x27;,
+  82    created_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  83    updated_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  84    PRIMARY KEY (id),
+  85    UNIQUE KEY uk_resume_score_candidate_id (candidate_id),
+  86    KEY idx_resume_score_job_status (job_id, screening_status),
+  87    CONSTRAINT fk_resume_score_candidate FOREIGN KEY (candidate_id) REFERENCES candidate(id) ON DELETE CASCADE,
+  88    CONSTRAINT fk_resume_score_job FOREIGN KEY (job_id) REFERENCES recruit_job(id)
+  89  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  90  </code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/resources/db/agent-execution.sql · L2</summary><pre><code>   2  CREATE TABLE IF NOT EXISTS agent_conversation (
+   3   id VARCHAR(36) PRIMARY KEY, user_id BIGINT NOT NULL, context_json LONGTEXT NOT NULL,
+   4   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+   5  ) ENGINE=InnoDB;
+   6  CREATE TABLE IF NOT EXISTS agent_approval (
+   7   id VARCHAR(36) PRIMARY KEY, conversation_id VARCHAR(36) NOT NULL, user_id BIGINT NOT NULL,
+   8   tool_name VARCHAR(80) NOT NULL, version VARCHAR(64) NOT NULL, arguments_json LONGTEXT NOT NULL,
+   9   status VARCHAR(24) NOT NULL, result_json LONGTEXT, expires_at TIMESTAMP NOT NULL,
+  10   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  11  ) ENGINE=InnoDB;
+  12  CREATE TABLE IF NOT EXISTS agent_tool_audit (
+  13   tool_call_id VARCHAR(36) PRIMARY KEY, trace_id VARCHAR(36) NOT NULL, task_id VARCHAR(36) NOT NULL,
+  14   user_id BIGINT NOT NULL, tool_name VARCHAR(80) NOT NULL, argument_hash VARCHAR(64) NOT NULL,
+  15   status VARCHAR(32) NOT NULL, failure_type VARCHAR(80), duration_ms BIGINT NOT NULL DEFAULT 0,
+  16   retries INT NOT NULL DEFAULT 0, fallback_reason VARCHAR(160), model_version VARCHAR(120),
+  17   prompt_version VARCHAR(80), token_usage BIGINT, result_hash VARCHAR(64), routing_duration_ms BIGINT NOT NULL DEFAULT 0,
+  18   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  19   INDEX idx_audit_task(task_id)
+  20  ) ENGINE=InnoDB;
+  21  CREATE TABLE IF NOT EXISTS interview_resource_lock (
+  22   resource_type VARCHAR(20) NOT NULL, resource_id BIGINT NOT NULL, resource_date DATE NOT NULL,
+  23   PRIMARY KEY(resource_type,resource_id,resource_date)
+  24  ) ENGINE=InnoDB;
+  25  CREATE TABLE IF NOT EXISTS interview_request (
+  26   request_key VARCHAR(128) PRIMARY KEY, argument_hash VARCHAR(64) NOT NULL, schedule_id BIGINT
+  27  ) ENGINE=InnoDB;</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="data">已能脱稿讲解这一章</label></section><section class="chapter" id="intake"><h2>简历接收与结构化</h2><p class="chapter-lead">把上传入口、文本提取、Agent 调用、降级和数据库写入连起来。</p><div class="chapter-body">
+<ol class="steps"><li><strong>解析目标岗位</strong><p>ResumeIngestionService 根据 jobId 或岗位名查询 recruit_job，确认简历所属的业务上下文。</p></li><li><strong>提取原始文本</strong><p>ResumeDocumentTextExtractor 支持 PDF、DOCX、TXT、MD。PDF 使用 PDFBox；DOCX 解压 document.xml 并解析段落；文本优先 UTF-8，出现替换字符时尝试 GB18030。</p></li><li><strong>创建候选人</strong><p>保存岗位、文件名和原始简历文本，初步猜测候选人姓名。当前这条管线的核心持久化对象是文本与业务记录，讲述文件存储时应以源码实际保存的字段为准。</p></li><li><strong>结构化档案</strong><p>ResumeProfileServiceImpl 构造请求，调用 ResumeAgentClient。远程解析不可用时转到 Java LocalResumeParser。解析结果写入 profile，并更新候选人的姓名与联系方式。</p></li><li><strong>评分与说明</strong><p>Java 计算分项和最终评分，再让推荐服务根据档案与已保存评分产生说明，返回统一处理结果。</p></li></ol>
+<h3>两个容易被追问的细节</h3><p>reprocess 会对已有 candidateId 重建档案、评分与说明，用于重算流程。它延续候选人身份；首次重复上传仍可能创建新的候选人，需要专门的去重策略。</p><p>DOCX 解析禁用了 DOCTYPE，降低 XML 外部实体风险。当前解压提取逻辑还值得补充文件大小、解压比例、页数、处理时限等资源约束。扫描件 PDF 可能没有可提取文本，OCR 能力需要单独建设。</p>
+<aside class="callout note"><strong>事务边界</strong><p>ingest 上有 @Transactional，管线中的数据库写入共享事务。Java 的本地事务无法回滚已发生的远程模型请求。长网络调用也会延长事务持有连接的时间；可进一步拆为任务状态与阶段提交。</p></aside><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/ResumeIngestionService.java · L45</summary><pre><code>  44      @Transactional
+  45      public Map&lt;String, Object&gt; ingest(MultipartFile file, String targetPosition, Long jobId, String sourceChannel, String receiver) throws Exception {
+  46          RecruitJob job = jobId == null
+  47                  ? jobMapper.selectOne(new QueryWrapper&lt;RecruitJob&gt;().eq(&quot;job_title&quot;, targetPosition).last(&quot;LIMIT 1&quot;))
+  48                  : jobMapper.selectById(jobId);
+  49          if (job == null) throw new IllegalArgumentException(&quot;Target position was not found: &quot; + targetPosition);
+  50          String text = textExtractor.extract(file.getOriginalFilename(), file.getBytes());
+  51          CandidateCreateDTO dto = new CandidateCreateDTO();
+  52          dto.setJobId(job.getId());
+  53          dto.setName(textExtractor.guessCandidateName(text, file.getOriginalFilename()));
+  54          dto.setResumeFileUrl(file.getOriginalFilename());
+  55          dto.setRawResumeText(text);
+  56          Candidate candidate = candidateService.createCandidate(dto);
+  57          ResumeProfile profile = profileService.parseAndSave(candidate.getId());
+  58          candidate = candidateService.getCandidateById(candidate.getId());
+  59          ResumeScore score = scoreService.calculateAndSave(candidate.getId());
+  60          ResumeRecommendation recommendation = recommendationService.generateAndSave(candidate.getId());
+  61
+  62          return buildProcessingResult(candidate, job, file.getOriginalFilename(), sourceChannel, receiver,
+  63                  profile, score, recommendation);
+  64      }
+  65
+  66      /** Rebuilds the structured profile, score and recommendation without creating a duplicate candidate. */
+  67      @Transactional
+  68      public Map&lt;String, Object&gt; reprocess(Long candidateId) {
+  69          Candidate candidate = candidateService.getCandidateById(candidateId);</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/ResumeProfileServiceImpl.java · L106</summary><pre><code> 106      private ResumeParseResultDTO parseResume(ResumeParseRequestDTO requestDTO) {
+ 107          try {
+ 108              ResumeParseResultDTO agentResult = resumeAgentClient.parseResume(requestDTO);
+ 109              if (agentResult != null) {
+ 110                  return agentResult;
+ 111              }
+ 112          } catch (RuntimeException ignored) {
+ 113              // The deterministic local parser keeps resume intake available when the optional Agent is offline.
+ 114          }
+ 115          return localResumeParser.parse(requestDTO);
+ 116      }
+ 117
+ 118      private void updateCandidateContact(Candidate candidate, ResumeParseResultDTO resultDTO) {
+ 119          boolean changed = false;
+ 120          if (hasText(resultDTO.getCandidateName()) &amp;&amp; !resultDTO.getCandidateName().equals(candidate.getName())) {
+ 121              candidate.setName(resultDTO.getCandidateName());
+ 122              changed = true;
+ 123          }
+ 124          if (resultDTO.getContact() != null) {
+ 125              if (hasText(resultDTO.getContact().getPhone()) &amp;&amp; !resultDTO.getContact().getPhone().equals(candidate.getPhone())) {
+ 126                  candidate.setPhone(resultDTO.getContact().getPhone());
+ 127                  changed = true;
+ 128              }</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="intake">已能脱稿讲解这一章</label></section><section class="chapter" id="scoring"><h2>评分规则与可解释性</h2><p class="chapter-lead">要能说出精确公式，解释输入来自哪里，并讨论规则偏差。</p><div class="chapter-body">
+<div class="formula">总分 = 技能 × 0.35 + 项目 × 0.25 + 经历 × 0.15 + 教育 × 0.15 + 加分 − 扣分</div>
+<p>总分限制在 0～100。四项权重合计 0.90，加分最高 10，扣分最高 20。80 分及以上为 RECOMMENDED，60～80 为 PENDING_REVIEW，低于 60 为 NOT_RECOMMENDED。</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>当前实现</th></tr></thead><tbody><tr><td>技能</td><td>必备技能命中率 × 80 + 加分技能命中率 × 20；同时查看技能集合和简历证据文本</td></tr><tr><td>项目</td><td>没有项目时 30；有项目时从 50 起，命中必备技能每项 +10，加分技能每项 +5，出现后端领域词 +15，取最佳项目并封顶 100</td></tr><tr><td>经历</td><td>没有经历时 50；有经历默认 70，相关开发领域关键词可达 90，取最佳经历</td></tr><tr><td>教育</td><td>没有教育信息时 60；本科 80、硕士 90、博士 95，相关专业 +5，取最佳教育记录</td></tr><tr><td>加分</td><td>存在证书 +5，存在奖项 +5</td></tr><tr><td>扣分</td><td>原始文本少于 100 字或为空扣 10；技能为空再扣 10</td></tr></tbody></table></div>
+<div class="interactive"><h3>亲手算一次评分</h3><p>这里直接复现上述总分公式，滑块代表已计算好的分项。</p><div class="score-controls">
+<label>技能 <output id="skill-out">80</output><input id="skill" type="range" min="0" max="100" value="80"></label>
+<label>项目 <output id="project-out">80</output><input id="project" type="range" min="0" max="100" value="80"></label>
+<label>经历 <output id="experience-out">70</output><input id="experience" type="range" min="0" max="100" value="70"></label>
+<label>教育 <output id="education-out">85</output><input id="education" type="range" min="0" max="100" value="85"></label>
+<label>加分 <output id="bonus-out">5</output><input id="bonus" type="range" min="0" max="10" value="5"></label>
+<label>扣分 <output id="deduction-out">0</output><input id="deduction" type="range" min="0" max="20" value="0"></label>
+</div><div class="score-result" aria-live="polite"><strong id="score-total">76.25</strong><span id="score-status"></span></div><p id="score-calculation" class="mono"></p></div>
+<h3>面试时要讲的限制</h3><p>这套分数由人工规则计算，没有通过业务样本训练权重。技能匹配包含字符串归一化和子串匹配，可能存在同义词、否定句和上下文误判。教育与项目规则也存在岗位倾向，后续应按岗位校准，并审查不必要的偏差。</p><p>推荐说明读取已保存的评分结果，便于解释“为什么是这个分数”。模型解析的事实仍需证据核对，规则评分的稳定性也需要测试。一次成功回归无法替代招聘效果评估。</p>
+<details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/ResumeScoreServiceImpl.java · L99</summary><pre><code>  99          double finalScore = skillScore * 0.35
+ 100                  + projectScore * 0.25
+ 101                  + experienceScore * 0.15
+ 102                  + educationScore * 0.15
+ 103                  + bonusScore
+ 104                  - deductionScore;
+ 105
+ 106          finalScore = clamp(finalScore, 0, 100);
+ 107          // Sprint2 Review FIX-02: update an existing score instead of inserting a duplicate.
+ 108          ResumeScore score = findScoreByCandidateId(candidateId);
+ 109          if (score == null) {
+ 110              score = new ResumeScore();
+ 111              score.setCandidateId(candidateId);
+ 112              score.setJobId(candidate.getJobId());
+ 113          }
+ 114
+ 115          score.setSkillScore(skillScore);
+ 116          score.setProjectScore(projectScore);
+ 117          score.setExperienceScore(experienceScore);
+ 118          score.setEducationScore(educationScore);
+ 119          score.setBonusScore(bonusScore);
+ 120          score.setDeductionScore(deductionScore);
+ 121          score.setFinalScore(finalScore);
+ 122          score.setScreeningStatus(getScreeningStatus(finalScore));
+ 123
+ 124          if (score.getId() == null) {
+ 125              resumeScoreMapper.insert(score);
+ 126          } else {
+ 127              resumeScoreMapper.updateById(score);
+ 128          }
+ 129  </code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="scoring">已能脱稿讲解这一章</label></section><section class="chapter" id="tools"><h2>Agent 工具执行边界</h2><p class="chapter-lead">理解模型选择之后，后端具体做了哪些检查和状态管理。</p><div class="chapter-body">
+<div class="flow"><span>认证身份</span><b>→</b><span>恢复对话</span><b>→</b><span>分类 / 规则路由</span><b>→</b><span>注册工具</span><b>→</b><span>权限与参数</span><b>→</b><span>确认 / 领域执行</span></div>
+<h3>工具定义包含什么</h3><p>ToolDefinition 保存 name、parameterSchema、requiredPermissions、sideEffectType、requiresApproval、timeoutSeconds 和 maxAttempts。AgentServiceImpl 启动时把允许的业务处理器注册进 ToolExecutor。</p>
+<h3>输入怎样收敛到已知能力</h3><p>RecruitmentIntentClassifier 对外部分类器设置 2 秒请求超时，检查返回意图是否在允许集合中且置信度至少 0.65。分类不可用、低置信或非法输出时，Java 使用规则路由。执行器再次查找注册工具并验证输入；schedule_commit 会检查关键 ID、日期、时间、时长等字段，领域服务继续检查真实业务资源。</p>
+<h3>会话状态怎样可信</h3><p>首次创建 conversationId，随后锁定 agent_conversation 行并检查 user_id。客户端传来的角色与槽位被服务器数据覆盖，history 当前清空。服务端保存的是结构化槽位上下文，当前对话续接重点实现了面试排期。</p>
+<h3>为什么分析操作也可能需要确认</h3><p>candidate_ranking、candidate_summary、interview_question 可能触发档案解析、评分或推荐保存，所以在工具定义中标为 WRITE 并要求确认。应按实际副作用分类，避免只凭接口名称判断。</p>
+<div class="table-wrap"><table><thead><tr><th>工具类型</th><th>允许角色</th><th>执行行为</th></tr></thead><tbody><tr><td>制度查询</td><td>employee / manager / hr / admin</td><td>可直接查询</td></tr><tr><td>招聘报表</td><td>manager / hr / admin</td><td>可直接查询</td></tr><tr><td>岗位与排期准备</td><td>hr / admin</td><td>读取数据或保存待确认方案</td></tr><tr><td>候选人评估、分析、面试问题</td><td>hr / admin</td><td>确认后执行组合操作</td></tr><tr><td>请假申请</td><td>所有上述登录角色</td><td>确认后写入当前用户的申请</td></tr><tr><td>排期提交</td><td>hr / admin</td><td>保存的参数经确认后进入领域服务</td></tr></tbody></table></div><aside class="callout note"><strong>实现深度要说准确</strong><p>parameterSchema 是工具能力描述，执行器另外写了参数验证逻辑。当前没有引入通用 JSON Schema 引擎。requiredPermissions 当前存的是允许的角色集合，进一步的租户或资源级授权需要额外设计。</p></aside><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/AgentServiceImpl.java · L46</summary><pre><code>  45      @org.springframework.beans.factory.annotation.Autowired
+  46      public void configureTools(com.hragent.tools.ToolExecutor tools,
+  47              com.hragent.service.InterviewScheduleService scheduling, com.hragent.tools.ExecutionJson json) {
+  48          this.tools = tools;
+  49          this.scheduling = scheduling;
+  50          this.executionJson = json;
+  51          java.util.Set&lt;String&gt; recruiters = java.util.Set.of(&quot;hr&quot;, &quot;admin&quot;);
+  52          java.util.Set&lt;String&gt; everyone = java.util.Set.of(&quot;hr&quot;, &quot;admin&quot;, &quot;manager&quot;, &quot;employee&quot;);
+  53          for (String name : List.of(&quot;candidate_ranking&quot;, &quot;candidate_summary&quot;, &quot;interview_question&quot;)) {
+  54              tools.register(name, recruiters, &quot;WRITE&quot;, true, args -&gt; dispatchTool(name, args));
+  55          }
+  56          for (String name : List.of(&quot;interview_schedule&quot;, &quot;jd_lookup&quot;)) {
+  57              tools.register(name, recruiters, &quot;READ&quot;, false, args -&gt; dispatchTool(name, args));
+  58          }
+  59          tools.register(&quot;recruitment_report&quot;, java.util.Set.of(&quot;hr&quot;, &quot;admin&quot;, &quot;manager&quot;), &quot;READ&quot;, false,
+  60                  args -&gt; dispatchTool(&quot;recruitment_report&quot;, args));
+  61          tools.register(&quot;policy_query&quot;, everyone, &quot;READ&quot;, false, args -&gt; dispatchTool(&quot;policy_query&quot;, args));
+  62          tools.register(&quot;leave_apply&quot;, everyone, &quot;WRITE&quot;, true, args -&gt; dispatchTool(&quot;leave_apply&quot;, args));
+  63          tools.register(&quot;schedule_commit&quot;, recruiters, &quot;WRITE&quot;, true, args -&gt; {
+  64              com.hragent.dto.InterviewScheduleCreateDTO dto = json.read(json.write(args), com.hragent.dto.InterviewScheduleCreateDTO.class);
+  65              InterviewSchedule saved = scheduling.createSchedule(dto);
+  66              return new LinkedHashMap&lt;&gt;(Map.of(&quot;status&quot;, &quot;SUCCESS&quot;, &quot;reply&quot;, &quot;面试排期已创建成功。&quot;,
+  67                      &quot;payload&quot;, Map.of(&quot;scheduleId&quot;, saved.getId())));
+  68          });
+  69      }
+  70
+  71      private final ThreadLocal&lt;AgentChatDTO&gt; activeRequest = new ThreadLocal&lt;&gt;();
+  72
+  73      private Map&lt;String,Object&gt; dispatchTool(String name, Map&lt;String,Object&gt; args) {
+  74          AgentChatDTO request = activeRequest.get();
+  75          if (request == null) {
+  76              request = new AgentChatDTO();
+  77              request.setUserId(tools.currentUserId());
+  78              request.setUserRole(tools.currentUserRole());
+  79              request.setPendingContext(Map.of());
+  80          }
+  81          String message = String.valueOf(args.get(&quot;message&quot;));</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ToolExecutor.java · L113</summary><pre><code> 113      private Handler authorize(String name) {
+ 114          Handler handler = handlers.get(name);
+ 115          if (handler == null) throw new IllegalArgumentException(&quot;Unknown tool&quot;);
+ 116          Context current = Objects.requireNonNull(context.get(), &quot;Tool execution requires authenticated context&quot;);
+ 117          // Re-check the current DB role for proposals, execution and cached result reads.
+ 118          String role = requireUser(current.userId()).getRole();
+ 119          if (!handler.definition().requiredPermissions().contains(role)) throw new SecurityException(&quot;当前账号无权执行此操作&quot;);
+ 120          return handler;
+ 121      }
+ 122
+ 123      public Map&lt;String,Object&gt; execute(String name, String message) {
+ 124          if (message == null || message.isBlank() || message.length() &gt; 4000)
+ 125              throw new IllegalArgumentException(&quot;Message must contain 1 to 4000 characters&quot;);
+ 126          return invoke(name, Map.of(&quot;message&quot;, message), false);</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="tools">已能脱稿讲解这一章</label></section><section class="chapter" id="approval"><h2>确认、重放与幂等</h2><p class="chapter-lead">用保存的方案绑定用户看到的内容，并分析失败发生在提交前后时的结果。</p><div class="chapter-body">
+<h3>一次排期确认的读写顺序</h3><ol class="steps"><li><strong>保存方案</strong><p>排期槽位完整后，把具体候选人、岗位、面试官、会议室、日期、时间和时长保存到 agent_approval。参数序列化后计算 SHA-256 作为 version，方案有效期 15 分钟。</p></li><li><strong>展示并等待</strong><p>返回 WAITING_FOR_APPROVAL、业务展示字段、approvalId 和 version。用户在界面核对资源与时间。</p></li><li><strong>锁住确认记录</strong><p>confirmSaved 用 SELECT FOR UPDATE 锁定方案，检查归属、当前数据库角色和版本。</p></li><li><strong>执行或重放</strong><p>EXECUTED 状态读取已保存结果。PENDING 状态检查有效期与参数摘要，再取保存的参数进入工具。排期把 approvalId 用作幂等键。</p></li><li><strong>原子提交</strong><p>预约写入、保存结果、方案变为 EXECUTED 共用一个数据库事务。另一个确认请求等待行锁后读取已经完成的结果。</p></li></ol>
+<div class="interactive"><h3>演练一次确认</h3><p>本地教学模拟。输入用于本页状态演示，版本号使用递增编号；项目后端使用保存参数的 SHA-256 摘要。</p>
+<div class="form-grid"><label>当前角色<select id="demo-role"><option value="employee">员工</option><option value="hr" selected>HR</option></select></label><label>候选人<input id="demo-candidate" value="演示候选人"></label><label>开始时间<input id="demo-time" type="time" value="10:00"></label><label>会议室<input id="demo-room" value="A-301"></label></div>
+<div class="button-row"><button id="plan-create">生成待确认方案</button><button id="plan-reset" class="secondary">重置演练</button></div><div id="plan-saved" class="saved-plan" hidden></div>
+<div id="confirmation-controls" hidden><label>本次确认的版本<input id="demo-version" value="1" inputmode="numeric"></label><label class="check"><input id="demo-expired" type="checkbox"> 模拟方案已过期</label><div class="button-row"><button id="plan-confirm">确认执行</button><button id="plan-replay" class="secondary">重放同一确认</button></div></div>
+<div id="plan-result" class="explanation" role="status">生成方案后可修改上方输入，再观察保存方案与确认结果。</div><p class="record-count">有效预约数 <strong id="plan-count">0</strong></p></div>
+<h3>幂等怎样落到表里</h3><p>interview_request 的 request_key 是主键。事务先 INSERT IGNORE，再 FOR UPDATE 读锁定行。参数摘要不同则拒绝；schedule_id 已存在则返回原预约；否则进入资源锁和业务检查，成功后补写 schedule_id。</p>
+<div class="table-wrap"><table><thead><tr><th>故障位置</th><th>数据库事务的预期行为</th><th>当前证据</th></tr></thead><tbody><tr><td>创建预约前失败</td><td>方案保持可重试，预约没有提交</td><td>参数、权限和冲突拒绝场景已测</td></tr><tr><td>写预约后、提交前失败</td><td>同库事务应回滚预约和方案结果</td><td>依据事务边界，尚未做提交瞬间断电注入</td></tr><tr><td>提交完成、客户端未取得响应</td><td>重试同一方案读取保存结果</td><td>重复确认与已完成方案重启重放已测</td></tr><tr><td>方案保存后实例重启</td><td>后续实例从 MySQL 读取方案继续确认</td><td>待确认方案重启场景已测</td></tr></tbody></table></div><aside class="callout note"><strong>应对更深的追问</strong><p>同一个数据库内的幂等控制覆盖当前预约写入。发送短信、邮件或外部系统预订时，需要外部幂等键、Outbox 或补偿流程。摘要用于检测保存参数的一致性，具有数据库写权限的攻击者仍需要由数据库访问控制来限制。</p></aside><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ToolExecutor.java · L270</summary><pre><code> 270      private Map&lt;String,Object&gt; confirmSaved(Long userId, String id, String version) {
+ 271          return transaction.execute(status -&gt; {
+ 272              Map&lt;String,Object&gt; row = jdbc.queryForMap(&quot;SELECT * FROM agent_approval WHERE id=? FOR UPDATE&quot;, id);
+ 273              if (((Number)row.get(&quot;user_id&quot;)).longValue() != userId) throw new SecurityException(&quot;Approval access denied&quot;);
+ 274              SysUser user = requireUser(userId);
+ 275              context.set(new Context(userId, user.getRole(), (String)row.get(&quot;conversation_id&quot;),
+ 276                      UUID.randomUUID().toString(), (String)row.get(&quot;conversation_id&quot;)));
+ 277              try {
+ 278                  authorize((String)row.get(&quot;tool_name&quot;));
+ 279                  if (!Objects.equals(row.get(&quot;version&quot;), version)) throw new IllegalArgumentException(&quot;方案版本已变更&quot;);
+ 280                  Map&lt;String,Object&gt; result;
+ 281                  if (&quot;EXECUTED&quot;.equals(row.get(&quot;status&quot;))) {
+ 282                      Map&lt;String,Object&gt; saved = json.map((String)row.get(&quot;result_json&quot;));
+ 283                      result = replay((String)row.get(&quot;tool_name&quot;), saved);
+ 284                  } else {
+ 285                      if (!&quot;PENDING&quot;.equals(row.get(&quot;status&quot;)) || ((Timestamp)row.get(&quot;expires_at&quot;)).toInstant().isBefore(Instant.now()))
+ 286                          throw new IllegalArgumentException(&quot;方案已过期，请重新生成&quot;);
+ 287                      Map&lt;String,Object&gt; arguments = json.map((String)row.get(&quot;arguments_json&quot;));
+ 288                      if (!Objects.equals(row.get(&quot;version&quot;), json.hash(arguments)))
+ 289                          throw new IllegalStateException(&quot;Saved approval integrity failure&quot;);
+ 290                      arguments = new LinkedHashMap&lt;&gt;(arguments);
+ 291                      // The durable approval ID is also the write idempotency key.
+ 292                      if (&quot;schedule_commit&quot;.equals(row.get(&quot;tool_name&quot;))) arguments.put(&quot;idempotencyKey&quot;, id);
+ 293                      result = invoke((String)row.get(&quot;tool_name&quot;), arguments, true);
+ 294                      jdbc.update(&quot;UPDATE agent_approval SET status=&#x27;EXECUTED&#x27;,result_json=? WHERE id=? AND status=&#x27;PENDING&#x27;&quot;,
+ 295                              json.write(result), id);
+ 296                  }
+ 297                  result.put(&quot;conversationId&quot;, row.get(&quot;conversation_id&quot;));
+ 298                  result.put(&quot;traceId&quot;, context.get().traceId());
+ 299                  result.put(&quot;taskId&quot;, context.get().taskId());
+ 300                  return result;
+ 301              } finally { context.remove(); routing.remove(); }
+ 302          });
+ 303      }
+ 304  }</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ReservationStore.java · L15</summary><pre><code>  15      public String begin(String key, Object arguments) {
+  16          if (!TransactionSynchronizationManager.isActualTransactionActive())
+  17              throw new IllegalStateException(&quot;Reservation requires a transaction&quot;);
+  18          if (key == null || key.isBlank()) key = UUID.randomUUID().toString();
+  19          if (key.length() &gt; 128) throw new IllegalArgumentException(&quot;Idempotency key is too long&quot;);
+  20          String hash = json.hash(arguments);
+  21          jdbc.update(&quot;INSERT IGNORE INTO interview_request(request_key,argument_hash) VALUES(?,?)&quot;, key, hash);
+  22          Map&lt;String,Object&gt; row = jdbc.queryForMap(&quot;SELECT * FROM interview_request WHERE request_key=? FOR UPDATE&quot;, key);
+  23          if (!hash.equals(row.get(&quot;argument_hash&quot;))) throw new IllegalArgumentException(&quot;幂等键已用于其他参数&quot;);
+  24          return key;
+  25      }
+  26      public Long previous(String key) {
+  27          return jdbc.queryForObject(&quot;SELECT schedule_id FROM interview_request WHERE request_key=?&quot;, Long.class, key);
+  28      }
+  29      public void complete(String key, Long id) {
+  30          jdbc.update(&quot;UPDATE interview_request SET schedule_id=? WHERE request_key=?&quot;, id, key);
+  31      }
+  32
+  33      public void lock(Long candidate, List&lt;Long&gt; interviewers, List&lt;Long&gt; rooms, LocalDate first, LocalDate last) {
+  34          if (first.isAfter(last)) throw new IllegalArgumentException(&quot;排期日期范围无效&quot;);
+  35          TreeSet&lt;String&gt; resources = new TreeSet&lt;&gt;();</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="approval">已能脱稿讲解这一章</label></section><section class="chapter" id="concurrency"><h2>跨实例预约与时间冲突</h2><p class="chapter-lead">把一次“先查后写”竞争，拆成数据库里可观察的事件。</p><div class="chapter-body">
+<h3>没有预约记录时，锁什么</h3><p>如果只锁已存在的排期记录，空闲资源可能查不到行。两个实例会同时得到空结果。项目增加稳定的资源日期行，例如 room / 7 / 2026-12-15。每个预约先确保锁行存在，再对同一主键 FOR UPDATE。</p>
+<h3>锁顺序和隔离级别</h3><p>ReservationStore 把候选人、面试官和会议室组成 TreeSet，按统一资源顺序和日期顺序锁定。顺序一致可以降低形成循环等待的机会。创建预约使用 READ COMMITTED，等待前一个事务提交后，再次查询能读到刚提交的预约。</p>
+<div class="interactive"><h3>逐步观察两个实例</h3><div class="lanes"><div><strong>实例 A</strong><p id="lane-a">准备申请会议室日期锁</p></div><div><strong>实例 B</strong><p id="lane-b">准备申请同一个锁</p></div></div><p id="race-event" aria-live="polite">点击下一步，观察行锁如何保护检查与写入。</p><div class="button-row"><button id="race-next">下一步</button><button id="race-reset" class="secondary">重新演示</button></div></div>
+<h3>时间区间重叠公式</h3><div class="formula">newStart &lt; oldEnd 且 newEnd &gt; oldStart</div><p>采用半开区间 [start, end)。10:00～11:00 与 10:30～11:30 满足两个条件，存在重叠；10:00～11:00 与 11:00～12:00 在缓冲为零时首尾相接。开始时间的唯一约束只能检测相同起点。</p>
+<div class="interactive"><h3>拖动第二个预约</h3><label>新预约开始时间 <output id="overlap-time"></output><input type="range" id="overlap-start" min="540" max="780" step="5" value="630"></label><label>每侧缓冲分钟数 <select id="overlap-buffer"><option value="0">0</option><option value="10">10</option><option value="20">20</option></select></label><div class="timeline" aria-hidden="true"><div class="time-axis"><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span></div><div class="time-lane"><div class="time-bar old">已有预约</div></div><div class="time-lane"><div id="new-time-bar" class="time-bar new">新预约</div></div></div><p id="overlap-result" role="status"></p><p>已有预约固定为 10:00～11:00，新预约时长固定 60 分钟。缓冲演示按当前实现把相同请求缓冲加到新旧区间两侧。</p></div>
+<h3>自动排期的算法</h3><p>先枚举日期、面试官、可用时段和离散开始时间，过滤候选人、面试官及会议室冲突、可用窗口、每日数量和候选人硬性可用窗口；再对可行方案打分并取最低分。</p><p>评分中日期偏移权重为 100000，面试官当日次数每次 2000、总面试分钟数每分钟 10、偏好窗口偏离分钟数乘 10，另有碎片时间惩罚。12:00～14:00 午休重叠增加 5000 惩罚，因此午休是偏好约束。</p><p>设搜索日期数 D、面试官数 I、时间槽数 T、会议室数 R、当日排期数 S。最直接的遍历与冲突扫描可近似讨论为 O(D×I×T×R×S)，另有可用窗口和数据库访问开销。当前提前锁定搜索范围内的资源，范围越大，竞争和持锁成本越高。</p>
+<aside class="callout note"><strong>当前细节与后续取舍</strong><p>默认缓冲为 10 分钟，扫描步长为 30 分钟，每名面试官每天默认上限 5 场。现有排期记录没有单独保存各自缓冲值，冲突计算使用本次请求的缓冲。若业务允许不同预约采用不同缓冲，应保存预约自身的缓冲策略。</p></aside><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ReservationStore.java · L33</summary><pre><code>  33      public void lock(Long candidate, List&lt;Long&gt; interviewers, List&lt;Long&gt; rooms, LocalDate first, LocalDate last) {
+  34          if (first.isAfter(last)) throw new IllegalArgumentException(&quot;排期日期范围无效&quot;);
+  35          TreeSet&lt;String&gt; resources = new TreeSet&lt;&gt;();
+  36          resources.add(&quot;candidate:&quot; + candidate);
+  37          for (Long id : interviewers) resources.add(&quot;interviewer:&quot; + id);
+  38          for (Long id : rooms) resources.add(&quot;room:&quot; + id);
+  39          // Every entry point takes the complete resource set in the same total order.
+  40          for (String resource : resources) {
+  41              String[] parts = resource.split(&quot;:&quot;);
+  42              for (LocalDate date = first; !date.isAfter(last); date = date.plusDays(1)) {
+  43                  jdbc.update(&quot;INSERT IGNORE INTO interview_resource_lock(resource_type,resource_id,resource_date) VALUES(?,?,?)&quot;,
+  44                          parts[0], Long.valueOf(parts[1]), date);
+  45                  jdbc.queryForObject(&quot;SELECT resource_id FROM interview_resource_lock WHERE resource_type=? AND resource_id=? AND resource_date=? FOR UPDATE&quot;,
+  46                          Long.class, parts[0], Long.valueOf(parts[1]), date);
+  47              }
+  48          }
+  49      }
+  50  }</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/InterviewScheduleServiceImpl.java · L158</summary><pre><code> 156      @Override
+ 157      @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+ 158      public InterviewSchedule createSchedule(InterviewScheduleCreateDTO dto) {
+ 159          if (dto == null) throw new RuntimeException(&quot;面试排期参数不能为空&quot;);
+ 160          if (dto.getCandidateId() == null || dto.getJobId() == null || dto.getInterviewerId() == null || dto.getRoomId() == null) {
+ 161              throw new RuntimeException(&quot;候选人、岗位、面试官和会议室不能为空&quot;);
+ 162          }
+ 163          if (dto.getInterviewDate() == null || dto.getStartTime() == null || dto.getDurationMinutes() == null || dto.getDurationMinutes() &lt;= 0) {
+ 164              throw new RuntimeException(&quot;面试日期、开始时间和有效时长不能为空&quot;);
+ 165          }
+ 166          if (dto.getBufferMinutes() != null &amp;&amp; (dto.getBufferMinutes() &lt; 0 || dto.getBufferMinutes() &gt; 120)) {
+ 167              throw new RuntimeException(&quot;缓冲时间必须在 0 到 120 分钟之间&quot;);
+ 168          }
+ 169          if (dto.getDurationMinutes() &gt; 480 || dto.getInterviewDate().isBefore(LocalDate.now())
+ 170                  || !dto.getStartTime().isBefore(dto.getStartTime().plusMinutes(dto.getDurationMinutes())))
+ 171              throw new IllegalArgumentException(&quot;面试日期或时长不合法&quot;);
+ 172          String requestKey = reservations.begin(dto.getIdempotencyKey(), dto);
+ 173          Long previous = reservations.previous(requestKey);
+ 174          if (previous != null) return scheduleMapper.selectById(previous);
+ 175          reservations.lock(dto.getCandidateId(), List.of(dto.getInterviewerId()), List.of(dto.getRoomId()),
+ 176                  dto.getInterviewDate(), dto.getInterviewDate());
+ 177          Candidate candidate = candidateMapper.selectById(dto.getCandidateId());
+ 178          if (candidate == null || !dto.getJobId().equals(candidate.getJobId()))
+ 179              throw new IllegalArgumentException(&quot;候选人与岗位不匹配&quot;);
+ 180          if (recruitJobMapper.selectById(dto.getJobId()) == null) throw new RuntimeException(&quot;招聘岗位不存在&quot;);
+ 181          if (userMapper.selectById(dto.getInterviewerId()) == null) throw new RuntimeException(&quot;面试官不存在&quot;);
+ 182          if (roomMapper.selectById(dto.getRoomId()) == null) throw new RuntimeException(&quot;会议室不存在&quot;);
+ 183
+ 184          int bufferMinutes = resolveBufferMinutes(dto.getBufferMinutes());
+ 185          LocalTime endTime = dto.getStartTime().plusMinutes(dto.getDurationMinutes());
+ 186          if (dto.getStartTime().minusMinutes(bufferMinutes).isAfter(dto.getStartTime())
+ 187                  || endTime.plusMinutes(bufferMinutes).isBefore(endTime))
+ 188              throw new IllegalArgumentException(&quot;面试及缓冲时间必须在同一天内&quot;);
+ 189          boolean inAvailableWindow = findAvailability(dto.getInterviewerId(), dto.getInterviewDate()).stream()
+ 190                  .anyMatch(item -&gt; fitsAvailability(item, dto.getStartTime(), endTime, bufferMinutes));
+ 191          if (!inAvailableWindow) throw new RuntimeException(&quot;该时间不在面试官的可用时间内&quot;);
+ 192          if (hasCandidateConflict(dto.getCandidateId(), dto.getInterviewDate(), dto.getStartTime(), endTime, bufferMinutes)
+ 193                  || hasInterviewerConflict(dto.getInterviewerId(), dto.getInterviewDate(), dto.getStartTime(), endTime, bufferMinutes)
+ 194                  || hasRoomConflict(dto.getRoomId(), dto.getInterviewDate(), dto.getStartTime(), endTime, bufferMinutes)) {
+ 195              throw new RuntimeException(&quot;候选人、面试官或会议室在该时间段已有面试安排&quot;);
+ 196          }
+ 197
+ 198          InterviewSchedule schedule = new InterviewSchedule();
+ 199          schedule.setCandidateId(dto.getCandidateId());
+ 200          schedule.setJobId(dto.getJobId());
+ 201          schedule.setInterviewerId(dto.getInterviewerId());
+ 202          schedule.setRoomId(dto.getRoomId());
+ 203          schedule.setInterviewDate(dto.getInterviewDate());
+ 204          schedule.setStartTime(dto.getStartTime());
+ 205          schedule.setEndTime(endTime);
+ 206          schedule.setDurationMinutes(dto.getDurationMinutes());
+ 207          schedule.setStatus(&quot;SCHEDULED&quot;);
+ 208          scheduleMapper.insert(schedule);
+ 209          reservations.complete(requestKey, schedule.getId());
+ 210          return schedule;
+ 211      }
+ 212
+ 213      @Override
+ 214      @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/InterviewScheduleServiceImpl.java · L468</summary><pre><code> 468  private long scoreOption(long dateOffset, LocalTime startTime, LocalTime endTime,
+ 469                           List&lt;InterviewSchedule&gt; interviewerSchedules,
+ 470                           InterviewAutoScheduleDTO dto, int bufferMinutes) {
+ 471      long score = dateOffset * 100_000L;
+ 472      score += interviewerSchedules.size() * 2_000L;
+ 473      score += interviewerSchedules.stream().mapToLong(InterviewSchedule::getDurationMinutes).sum() * 10L;
+ 474      score += preferencePenalty(startTime, dto.getPreferredStartTime(), dto.getPreferredEndTime()) * 10L;
+ 475      score += fragmentationPenalty(startTime, endTime, interviewerSchedules, bufferMinutes);
+ 476      if (isTimeOverlap(startTime, endTime, LUNCH_START, LUNCH_END)) {
+ 477          score += 5_000L;
+ 478      }
+ 479      return score;
+ 480  }
+ 481
+ 482  private long preferencePenalty(LocalTime startTime, LocalTime preferredStart, LocalTime preferredEnd) {
+ 483      if (preferredStart == null || preferredEnd == null) return 0;
+ 484      if (!startTime.isBefore(preferredStart) &amp;&amp; !startTime.isAfter(preferredEnd)) return 0;</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="concurrency">已能脱稿讲解这一章</label></section><section class="chapter" id="security"><h2>认证、授权与传统业务</h2><p class="chapter-lead">身份、角色和资源归属分别在哪里校验，面试时要能指到具体入口。</p><div class="chapter-body">
+<h3>登录与 JWT</h3><p>UserServiceImpl 使用 BCrypt 保存新注册密码。历史明文演示账号登录成功后会迁移为 BCrypt。JwtTokenService 手动实现 HS256 签发和校验，包含 sub、username、role、iat、exp，默认有效期 8 小时。验证固定算法头、签名和过期时间，签名比较使用常量时间比较函数。</p><p>ApiAuthenticationFilter 校验 Bearer token，按 API 路径做角色限制，并把 AuthenticatedUser 放入请求属性。控制器用 CurrentUser 读取可信身份，覆盖请假申请人、流程审批人、聊天 userId 等客户端字段。</p>
+<div class="table-wrap"><table><thead><tr><th>业务</th><th>进一步的权限判断</th></tr></thead><tbody><tr><td>薪资查询</td><td>本人可查自己；HR/管理员可查；主管只可查 manager_id 指向自己的直属下属</td></tr><tr><td>聊天工具</td><td>从数据库重新读取当前角色，并检查工具允许的角色集合</td></tr><tr><td>对话与确认</td><td>对话或方案归属必须等于当前认证用户</td></tr><tr><td>招聘数据</td><td>当前以 HR/管理员角色准入为主，尚未建立多租户或岗位负责人 ACL</td></tr></tbody></table></div>
+<h3>请假与审批的状态</h3><div class="flow"><span>leave=PENDING</span><b>→</b><span>workflow=APPROVING</span><b>→</b><span>PASS / REJECT</span><b>→</b><span>FINISHED / REJECTED</span></div><p>创建请假时计算包含首尾日期的天数，保存申请，创建业务类型为 LEAVE 的流程，直属主管作为当前审批人。approve 校验流程状态和当前审批人，保存审批记录并更新流程及请假状态，方法上有事务。</p>
+<h3>面试可以主动提出的完善方向</h3><ul><li>普通接口的角色限制来自 JWT 声明，角色撤销后旧 token 的表现需要专门处理；工具执行层会读当前数据库角色。</li><li>当前 JWT 使用自定义实现，演示密钥有默认值。生产部署需要外部密钥管理、轮换、token 撤销等方案。</li><li>部分传统详情或流程历史入口只有认证保护，资源归属检查需要补齐。</li><li>LeaveServiceImpl.createLeave 当前没有独立事务注解。普通接口直接调用时，两次插入存在部分成功风险；聊天路径会被 ToolExecutor 的外层事务覆盖。</li><li>WorkflowServiceImpl.approve 先读状态再更新，尚未采用排期终态更新那样的条件状态竞争控制。</li></ul>
+<details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/auth/ApiAuthenticationFilter.java · L38</summary><pre><code>  37      @Override
+  38      protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+  39              throws ServletException, IOException {
+  40          String header = request.getHeader(&quot;Authorization&quot;);
+  41          if (header == null || !header.startsWith(&quot;Bearer &quot;)) {
+  42              writeError(response, HttpServletResponse.SC_UNAUTHORIZED, &quot;Authentication token is required&quot;);
+  43              return;
+  44          }
+  45          AuthenticatedUser user = jwtTokenService.verify(header.substring(7)).orElse(null);
+  46          if (user == null) {
+  47              writeError(response, HttpServletResponse.SC_UNAUTHORIZED, &quot;Token is invalid or expired&quot;);
+  48              return;
+  49          }
+  50          if (!hasRequiredRole(request.getRequestURI(), user)) {
+  51              writeError(response, HttpServletResponse.SC_FORBIDDEN, &quot;Your role is not permitted to access this resource&quot;);
+  52              return;
+  53          }
+  54          request.setAttribute(REQUEST_USER_ATTRIBUTE, user);
+  55          chain.doFilter(request, response);
+  56      }
+  57
+  58      private boolean hasRequiredRole(String path, AuthenticatedUser user) {
+  59          if (path.startsWith(&quot;/api/resume/&quot;) || path.startsWith(&quot;/api/candidate/&quot;) || path.startsWith(&quot;/api/recruit/&quot;) || path.startsWith(&quot;/api/interview/&quot;)) {
+  60              return user.hasAnyRole(&quot;hr&quot;, &quot;admin&quot;);
+  61          }
+  62          if (path.startsWith(&quot;/api/dashboard/&quot;)
+  63                  || path.startsWith(&quot;/api/workflow/pending&quot;) || path.startsWith(&quot;/api/workflow/approve&quot;)) {
+  64              return user.hasAnyRole(&quot;hr&quot;, &quot;manager&quot;, &quot;admin&quot;);</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/SalaryServiceImpl.java · L64</summary><pre><code>  64      public boolean hasSalaryPermission(Long operatorId, Long targetUserId) {
+  65          SysUser operator = sysUserMapper.selectById(operatorId);
+  66          SysUser targetUser = sysUserMapper.selectById(targetUserId);
+  67
+  68          if (operator == null) {
+  69              throw new RuntimeException(&quot;操作人不存在&quot;);
+  70          }
+  71
+  72          if (targetUser == null) {
+  73              throw new RuntimeException(&quot;被查询用户不存在&quot;);
+  74          }
+  75
+  76          String role = operator.getRole();
+  77
+  78
+  79  if(operatorId.equals(targetUserId)){
+  80      return true;
+  81  }
+  82
+  83
+  84  if(&quot;admin&quot;.equals(role)){
+  85      return true;
+  86  }
+  87
+  88
+  89  if(&quot;hr&quot;.equals(role))
+  90  {
+  91      return true;
+  92  }
+  93
+  94  if(&quot;manager&quot;.equals(role)&amp;&amp; targetUser.getManagerId() !=null &amp;&amp; targetUser.getManagerId().equals(operatorId) )
+  95  {
+  96  return true;
+  97  }
+  98
+  99
+ 100          return false;
+ 101      }
+ 102  }</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/impl/WorkflowServiceImpl.java · L75</summary><pre><code>  74      @Transactional
+  75      public WorkflowInstance approve(WorkflowApproveDTO workflowApproveDTO) {
+  76          if (workflowApproveDTO.getWorkflowId() == null) {
+  77              throw new RuntimeException(&quot;流程ID不能为空&quot;);
+  78          }
+  79
+  80          if (workflowApproveDTO.getApproverId() == null) {
+  81              throw new RuntimeException(&quot;审批人ID不能为空&quot;);
+  82          }
+  83
+  84          if (workflowApproveDTO.getResult() == null || workflowApproveDTO.getResult().trim().isEmpty()) {
+  85              throw new RuntimeException(&quot;审批结果不能为空&quot;);
+  86          }
+  87
+  88          String result = workflowApproveDTO.getResult();
+  89
+  90          if (!&quot;PASS&quot;.equals(result) &amp;&amp; !&quot;REJECT&quot;.equals(result)) {
+  91              throw new RuntimeException(&quot;审批结果只能是 PASS 或 REJECT&quot;);
+  92          }
+  93
+  94          WorkflowInstance workflowInstance = workflowInstanceMapper.selectById(workflowApproveDTO.getWorkflowId());
+  95
+  96          if (workflowInstance == null) {
+  97              throw new RuntimeException(&quot;流程不存在&quot;);
+  98          }
+  99
+ 100          if (!&quot;APPROVING&quot;.equals(workflowInstance.getState())) {
+ 101              throw new RuntimeException(&quot;当前流程已经结束，不能重复审批&quot;);
+ 102          }
+ 103
+ 104          if (workflowInstance.getCurrentApproverId() != null
+ 105                  &amp;&amp; !workflowInstance.getCurrentApproverId().equals(workflowApproveDTO.getApproverId())) {
+ 106              throw new RuntimeException(&quot;当前用户不是该流程审批人，不能审批&quot;);
+ 107          }
+ 108
+ 109          WorkflowRecord record = new WorkflowRecord();
+ 110          record.setWorkflowId(workflowApproveDTO.getWorkflowId());
+ 111          record.setApproverId(workflowApproveDTO.getApproverId());
+ 112          record.setResult(result);</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="security">已能脱稿讲解这一章</label></section><section class="chapter" id="rag"><h2>Python Agent 与 RAG 协作</h2><p class="chapter-lead">掌握跨语言协议与降级行为，再补充知识检索的基本原理。</p><div class="chapter-body">
+<h3>Java 调用哪些能力</h3>
+<div class="table-wrap"><table><thead><tr><th>Python 接口</th><th>职责</th><th>Java 保持的决策</th></tr></thead><tbody><tr><td>GET /health</td><td>服务健康检查</td><td>健康检查不代表业务请求成功</td></tr><tr><td>POST /agent/resume/parse</td><td>提取姓名、联系信息、技能、教育、经历与证据</td><td>解析校验、档案保存、最终评分</td></tr><tr><td>POST /agent/resume/explain</td><td>根据已有档案与评分生成推荐说明、风险及建议</td><td>最终分数和候选人业务状态</td></tr><tr><td>POST /agent/intent/classify</td><td>返回受约束意图、置信度和来源</td><td>工具白名单、当前权限、确认和执行</td></tr><tr><td>POST /agent/policy/query</td><td>制度问答及来源信息</td><td>认证与返回协议</td></tr></tbody></table></div>
+<h3>RAG 的链路</h3><div class="flow"><span>加载制度文档</span><b>→</b><span>章节与句子切分</span><b>→</b><span>索引 / 向量化</span><b>→</b><span>检索与重排</span><b>→</b><span>回答及引用</span></div><p>PolicyRetriever 加载本地知识目录，用 PolicySplitter 切分。存在可用的 embedding 配置时尝试 Chroma 持久化索引；无法使用时采用内存检索。检索结果结合业务来源、标题证据、问题焦点、列表结构及章节去重等规则处理。</p><p>回答既可以由模型根据召回片段生成，也可以组织检索片段作为降级回答。来源包含文件、章节和块标识。向量检索关注召回，生成阶段关注回答是否由证据支撑；两个阶段应分别评估。</p>
+<h3>为什么不能只说“接了大模型”</h3><p>解释协议字段、超时、非法输出与低置信度处理，说明模型信息怎样进入确定的领域服务。当前 optional LLM 能力与本地规则并存，真实模型效果需要凭据、样本和独立评估。保存的业务回归报告没有运行真实模型场景。</p>
+<details class="source"><summary>阅读代码 · rag/retriever.py · L93</summary><pre><code>  93      def _build_index(self) -&gt; None:
+  94          docs = load_directory(self.knowledge_dir)
+  95          splitter = PolicySplitter()
+  96          chunks = []
+  97          for doc in docs:
+  98              chunks.extend(splitter.split_document(doc))
+  99          self.fallback_store.add_texts(chunks)
+ 100
+ 101          if chunks and os.environ.get(EMBEDDING_API_KEY_ENV, &quot;&quot;).strip():
+ 102              try:
+ 103                  vector_store = VectorStore()
+ 104                  vector_store.build_index(chunks, force_rebuild=False)
+ 105                  self.store = vector_store
+ 106                  self.retrieval_mode = &quot;vector&quot;
+ 107                  return
+ 108              except Exception:
+ 109                  self.store = self.fallback_store
+ 110                  self.retrieval_mode = &quot;memory&quot;
+ 111
+ 112  #缓存提高了速度，但缺少刷新机制，运行期间修改知识文件后可能仍然使用旧索引
+ 113  #_build_index() 根本没有重新执行
+ 114  @lru_cache(maxsize=1)</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/service/RecruitmentIntentClassifier.java · L51</summary><pre><code>  51      public String classify(String message) {
+  52          classificationStarted.set(System.nanoTime());
+  53          decision(&quot;rules&quot;, &quot;classifier_not_configured&quot;);
+  54          if (classifierUrl.isBlank() || message == null || message.isBlank()) return null;
+  55          try {
+  56              String payload = objectMapper.writeValueAsString(Map.of(&quot;message&quot;, message));
+  57              HttpRequest request = HttpRequest.newBuilder(URI.create(classifierUrl))
+  58                      .timeout(Duration.ofSeconds(2))
+  59                      .header(&quot;Content-Type&quot;, &quot;application/json&quot;)
+  60                      .POST(HttpRequest.BodyPublishers.ofString(payload))
+  61                      .build();
+  62              HttpResponse&lt;String&gt; response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+  63              if (response.statusCode() != 200) { decision(&quot;rules&quot;, &quot;classifier_http_error&quot;); return null; }
+  64              Map&lt;String, Object&gt; body = objectMapper.readValue(response.body(), new TypeReference&lt;&gt;() { });
+  65              String intent = String.valueOf(body.getOrDefault(&quot;intent&quot;, &quot;unknown&quot;));
+  66              double confidence = body.get(&quot;confidence&quot;) instanceof Number value ? value.doubleValue() : 0.0;
+  67              if (confidence &gt;= 0.65 &amp;&amp; ALLOWED_INTENTS.contains(intent)) {
+  68                  String source = String.valueOf(body.getOrDefault(&quot;source&quot;, &quot;unreported&quot;));
+  69                  decision(String.valueOf(body.getOrDefault(&quot;model&quot;, &quot;remote-&quot; + source)),
+  70                          source.startsWith(&quot;rule&quot;) ? &quot;remote_rules&quot; : &quot;&quot;);
+  71                  Map&lt;String,String&gt; metadata = new java.util.HashMap&lt;&gt;(diagnostics.get());
+  72                  metadata.put(&quot;promptVersion&quot;, String.valueOf(body.getOrDefault(&quot;promptVersion&quot;, &quot;unreported&quot;)));
+  73                  if (body.get(&quot;usage&quot;) instanceof Map&lt;?,?&gt; usage
+  74                          &amp;&amp; usage.get(&quot;total_tokens&quot;) instanceof Number count &amp;&amp; count.longValue() &gt;= 0)
+  75                      metadata.put(&quot;tokenUsage&quot;, Long.toString(count.longValue()));
+  76                  diagnostics.set(metadata);
+  77                  return intent;
+  78              }
+  79              decision(&quot;rules&quot;, &quot;invalid_or_low_confidence_intent&quot;);
+  80              return null;
+  81          } catch (Exception ignored) {
+  82              decision(&quot;rules&quot;, ignored instanceof java.net.http.HttpTimeoutException ? &quot;classifier_timeout&quot; : &quot;classifier_unavailable_or_invalid&quot;);
+  83              return null;
+  84          }
+  85      }</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="rag">已能脱稿讲解这一章</label></section><section class="chapter" id="resume-async"><h2>异步简历与故障恢复</h2><p class="chapter-lead">围绕一个真实问题展开：上传连接断了、Worker 死了、用户又传了新简历，怎样保证最后保存的结果可信？</p><div class="chapter-body">
+<div class="pitch"><p>原来的同步上传一直等待解析、评分和推荐。我将输入快照与任务先在 MySQL 中一起保存，再由有界 Worker 异步计算。进程崩溃后通过租约接管，发布时校验尝试代数和最新输入版本，事务保存档案、评分、推荐和任务状态。</p></div>
+<h3>先区分四个标识</h3><div class="table-wrap"><table><thead><tr><th>标识</th><th>解决的问题</th><th>例子</th></tr></thead><tbody>
+<tr><td>idempotencyKey</td><td>同一次提交被重发</td><td>上传超时后重传，返回原任务与候选人</td></tr>
+<tr><td>taskId</td><td>一份持久化处理任务</td><td>从任务查询尝试历史与已发布结果</td></tr>
+<tr><td>resumeVersion</td><td>同一候选人的新旧输入</td><td>第二版已提交，第一版不能发布覆盖</td></tr>
+<tr><td>generation</td><td>同一任务的新旧执行者</td><td>A 租约过期，B 接管后代数增加，A 恢复也不能提交</td></tr></tbody></table></div>
+<h3>事务边界在哪里</h3><div class="flow"><span>短事务<br><small>输入＋任务＋版本</small></span><b>→</b><span>事务外计算<br><small>解析→规则评分→推荐</small></span><b>→</b><span>短事务发布<br><small>校验租约＋代数＋版本</small></span></div>
+<p>Worker 用 FOR UPDATE SKIP LOCKED 抢占一个任务，提交租约后才访问网络。发布时先锁候选人版本，再锁任务；核对有效租约、Worker、generation 和最新版本后，原子保存四类业务记录与成功状态。一次写入失败会整体回滚。</p>
+<details><summary>为什么租约还需要 generation？</summary><p>租约解决“什么时候允许别人接管”，代数解决“旧执行者回来后还能不能写”。A 卡住后 B 接管，generation 从 1 变成 2。即使 A 获得了旧的网络结果，它携带的代数已不匹配，不能发布。</p></details>
+<details><summary>唯一键为什么不够？</summary><p>唯一键能限制结果数量，但旧 Worker 仍可能抢先插入错误版本的结果。系统在写入前校验当前执行权和最新输入版本，再用唯一键约束重复记录。</p></details>
+<details><summary>为什么不把模型调用放在数据库事务内？</summary><p>网络耗时不可控，长事务会占着连接和锁。这里计算只使用不可变输入快照；网络调用完成后再开短事务校验执行权并发布。</p></details>
+<details><summary>任务究竟执行一次还是多次？</summary><p>任务计算可以重复，模型请求也可能重复。系统保证过期执行者不能发布，同一任务结果不会重复落库；不能把它写成外部调用恰好执行一次。</p></details>
+<details><summary>哪些错误应该重试？</summary><p>网络异常、HTTP 429／5xx 可退避重试，默认最多三次。其他 4xx、候选人 ID 不匹配等直接失败。允许本地降级时，仅在最后一次远程解析仍发生瞬时故障后使用本地解析，并记录来源。</p></details>
+<details><summary>为什么先用 MySQL，没有接入消息队列？</summary><p>当前项目已有 MySQL，任务量有限，数据库队列能原子保存输入与任务，也便于验证接管与结果一致性。更高吞吐时需要评估扫描开销、积压和外部限额，再决定是否引入 MQ；引入后仍要处理重复投递和过期执行者。</p></details>
+<h3>这次测试证明什么</h3><p>MySQL 集成测试通过真实事务验证并发提交、重复发布、租约接管、版本替换、重试预算和整体回滚。双 JVM 故障脚本通过 SIGKILL 与 SIGSTOP／CONT 验证真实进程故障，以独立数据库查询判定结果。受控 HTTP Agent 只用于可重复的故障注入，不能代表真实模型解析准确率。</p>
+<p>实现入口：ResumeTaskController → ResumeTaskStore → ResumeTaskWorker → ResumeComputation → ResumePublication。完整设计、运行命令和结果见 <a href="resume-async.md">异步链路说明</a>。</p>
+<aside class="callout"><strong>尚未覆盖的边界</strong><p>上传时的文件文本提取仍是同步的；任务没有分阶段检查点，失败可能重做解析；没有生产容量测量、全局限流与数据保留期清理。线程中断也不能保证立刻终止所有外部调用。</p></aside>
+</div><label class="mastery"><input type="checkbox" data-chapter="resume-async">已能脱稿讲解这一章</label></section><section class="chapter" id="recruitment-cache"><h2>Redis 缓存与读并发</h2><p class="chapter-lead">从岗位列表与招聘看板讲清缓存的收益、并发重建和一致性边界。</p><div class="chapter-body">
+<div class="pitch"><p>岗位与招聘统计存在重复读取，原看板还会把全量评分拉到 Java 计算。我将统计下推 SQL，为两个读模型接入 Redis；以请求合并、互斥重建和有界回源控制数据库压力，业务提交后再失效，并用版本和令牌校验拒绝旧查询回填。</p></div>
+<h3>一次请求怎么走</h3><div class="flow"><span>认证与权限</span><b>→</b><span>Redis 命中返回</span><b>→</b><span>未命中合并请求</span><b>→</b><span>有界回源与版本校验</span></div>
+<p>同一 JVM 用 CompletableFuture 合并相同区域和版本的请求，两个 JVM 用 Redis SET NX PX 竞争重建权。等待有上限，繁忙时返回 503 与 Retry-After；Redis 断线时短路并采用短时本地回退，不让所有请求同时打到 MySQL。</p>
+<h3>三个键分别做什么</h3><div class="table-wrap"><table><thead><tr><th>键</th><th>职责</th><th>并发保护</th></tr></thead><tbody><tr><td>epoch</td><td>缓存数据版本</td><td>提交后更换 UUID；缺失时生成新值，避免重用默认版本</td></tr><tr><td>data</td><td>JSON 岗位或聚合结果</td><td>默认 15 秒 TTL，加最多 3 秒抖动；空列表也缓存</td></tr><tr><td>lock</td><td>临时重建权</td><td>默认 5 秒；回填与释放时用 Lua 检查随机令牌</td></tr></tbody></table></div>
+<details><summary>只在更新后删除缓存，有什么遗漏？</summary><p>A 在更新前查到了旧数据，B 提交写入并删除缓存，A 随后把旧值写回。这里同时更换 epoch，A 发布时发现版本变了，就放弃回填。过期持锁者还须通过锁令牌校验。</p></details>
+<details><summary>为什么在事务提交后失效？</summary><p>提交前清缓存会允许其他请求读到未提交前的旧数据。afterCommit 回调让提交先发生，回滚不失效。读模型使用独立只读事务，也避免把 Agent 外层事务中的未提交写入放进共享缓存。</p></details>
+<details><summary>这是否保证强一致？</summary><p>没有。数据库提交与 Redis 回调之间存在窗口，进程崩溃或 Redis 故障可能丢掉失效动作。这里依靠有限 TTL 兜底，没有用 Outbox／CDC 保证失效必达。默认旧数据剩余存活时间受 18 秒 TTL 约束。</p></details>
+<details><summary>Redis 故障为什么不会直接拖垮 MySQL？</summary><p>连接和命令默认 250ms 超时，失败后短路 2 秒；实例内用 500ms 临时缓存与请求合并控制重复读取。回源还有每实例最多 4 个加载的 Semaphore。额度不足会明确拒绝，两个实例在断线期间仍可能各自回源。</p></details>
+<details><summary>为什么缓存不能用来判断排期是否冲突？</summary><p>岗位和统计允许短暂陈旧，资源预约不能依靠陈旧结果决策。最终预约仍在 MySQL 事务中锁定资源日期、检查区间重叠并写入，Redis 锁只协调读模型重建。</p></details>
+<h3>这次实际测到了什么</h3><div class="table-wrap"><table><thead><tr><th>100 并发，同机双实例</th><th>关闭缓存</th><th>开启缓存</th></tr></thead><tbody><tr><td>招聘看板 P95</td><td>929.47ms</td><td>26.43ms</td></tr><tr><td>招聘看板吞吐</td><td>161.88 RPS</td><td>6,115.85 RPS</td></tr><tr><td>岗位列表 P95</td><td>152.92ms</td><td>84.14ms</td></tr></tbody></table></div><p>12 组持续测量共 218,482 次请求全部正确成功；缓存开启组没有 Redis 异常或本地回退。另有 8 项 HTTP 正确性与故障检查通过。冷读 100 请求只回源一次，Redis 停止时 200 请求在两个实例合计回源两次。</p><p>配置与数据：新增 2 万候选人／评分、100 岗位，每组持续发送 12 秒，同机共享 4 CPU 配额。这是受控热读实验，不代表生产容量或模型任务性能。</p><h3>压测怎样才能有说服力</h3><p>同一构建、同一 SQL、同一数据分别关闭和开启缓存，使用两个真实 JVM，记录不同并发下的正确响应数、吞吐、P95 和回源次数。客户端与应用共用机器时，要说明资源竞争和客户端瓶颈；并发连接数不能等同于 QPS。</p>
+<p>实现入口：RecruitServiceImpl／DashboardServiceImpl → RecruitmentReadCache → RecruitmentReadRepository。事务写入口调用 invalidateAfterCommit。管理员可读取 /api/system/recruitment-cache 查看每实例的命中、回源、合并与失败计数。</p>
+<p>完整运行参数、测试与实测表见 <a href="recruitment-cache.md">缓存设计与压测报告</a>。本轮是招聘读接口的并发验证，模型调用与生产容量需要单独测量。</p>
+</div><label class="mastery"><input type="checkbox" data-chapter="recruitment-cache">已能脱稿讲解这一章</label></section><section class="chapter" id="observability"><h2>追踪、审计与超时</h2><p class="chapter-lead">先解释标识之间的关系，再说明日志里能看到什么和看不到什么。</p><div class="chapter-body">
+<div class="flow"><span>traceId<br><small>当前一轮请求</small></span><b>→</b><span>taskId<br><small>当前实现复用 conversationId</small></span><b>→</b><span>toolCallId<br><small>一次工具尝试</small></span></div>
+<p>聊天跨轮业务通过 taskId 关联。简历上传另有持久化异步任务与 Worker，使用自己的 taskId、版本和尝试代数；两条链路的重启测试分别核对对话方案恢复与任务租约接管。详见“异步简历与故障恢复”一章。</p>
+<h3>工具审计的字段</h3><p>记录 user_id、tool_name、argument_hash、result_hash、status、failure_type、duration_ms、routing_duration_ms、retries、fallback_reason，以及上游可获取的模型名、提示词版本和 Token 用量。上游未报告的数据保留未知状态。</p><p>参数和结果只保存摘要，减少在工具审计里重复写入简历与联系方式。业务表里的原始简历、方案参数和保存结果仍应考虑授权、加密、保留周期与删除策略。</p>
+<h3>为什么审计要独立连接池</h3><p>业务事务回滚后，失败审计需要保留。若并发业务请求占满连接池，同时等待额外连接写审计，可能形成连接池饥饿。ToolAudit 使用独立的有界 Hikari 连接池，最大 2 个连接，连接及查询期限为 5 秒。</p><p>业务工具返回成功但外层事务回滚时，事务完成回调将审计改为 ROLLED_BACK。审计连接失败目前仍会影响请求执行，应进一步设计告警、缓冲和失败策略。</p>
+<h3>超时的实际语义</h3><p>分类器有 2 秒网络请求超时；RestTemplate 有连接 2 秒、读取 5 秒的限制。执行器为事务设置 30 秒，并在处理器返回后检查单工具是否超过 20 秒。这个后置检查会触发回滚，执行中的外部调用仍依赖其自身超时或协作取消机制。</p><p>查询工具对瞬时数据库异常最多尝试两次，当前重试发生在同一个事务上下文里。数据库死锁导致事务失效时，更稳妥的策略是限定错误类型，并在新的完整事务中重试。写操作维持一次尝试，通过幂等键支持调用方安全重放。</p>
+<details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ToolAudit.java · L15</summary><pre><code>  15      public ToolAudit(DataSourceProperties properties) {
+  16          dataSource = properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
+  17          dataSource.setPoolName(&quot;tool-audit&quot;);
+  18          dataSource.setMaximumPoolSize(2);
+  19          dataSource.setMinimumIdle(0);
+  20          dataSource.setConnectionTimeout(5000);
+  21          jdbc = new JdbcTemplate(dataSource);
+  22          jdbc.setQueryTimeout(5);
+  23      }
+  24
+  25      public void write(String sql, Object... arguments) {
+  26          jdbc.update(sql, arguments);
+  27      }
+  28
+  29      @PreDestroy
+  30      public void close() { dataSource.close(); }
+  31  }</code></pre></details><details class="source"><summary>阅读代码 · backend/src/main/java/com/hragent/tools/ToolExecutor.java · L197</summary><pre><code> 195              String finalResultHash = resultHash;
+ 196              int retryCount = retries;
+ 197              long elapsed = (System.nanoTime() - start) / 1_000_000;
+ 198              audit.write(
+ 199                  &quot;INSERT INTO agent_tool_audit(tool_call_id,trace_id,task_id,user_id,tool_name,argument_hash,status,failure_type,duration_ms,retries,fallback_reason,model_version,prompt_version,result_hash,routing_duration_ms,token_usage) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)&quot;,
+ 200                  callId, current.traceId(), current.taskId(), current.userId(), name, json.hash(arguments),
+ 201                  finalOutcome, finalFailure, elapsed, retryCount,
+ 202                  routing.get().get(&quot;fallbackReason&quot;), routing.get().get(&quot;modelVersion&quot;), routing.get().get(&quot;promptVersion&quot;), finalResultHash, Long.parseLong(routing.get().getOrDefault(&quot;routingDurationMs&quot;, &quot;0&quot;)),
+ 203                  routing.get().containsKey(&quot;tokenUsage&quot;) ? Long.valueOf(routing.get().get(&quot;tokenUsage&quot;)) : null);
+ 204              if (finalFailure == null &amp;&amp; org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+ 205                  org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+ 206                      new org.springframework.transaction.support.TransactionSynchronization() {
+ 207                          @Override
+ 208                          public void afterCompletion(int status) {
+ 209                              if (status != STATUS_COMMITTED) {
+ 210                                  audit.write(
+ 211                                      &quot;UPDATE agent_tool_audit SET status=&#x27;ROLLED_BACK&#x27;,failure_type=&#x27;TransactionRollback&#x27; WHERE tool_call_id=?&quot;, callId);
+ 212                              }
+ 213                          }
+ 214                      });
+ 215              }
+ 216          }
+ 217      }
+ 218
+ 219
+ 220      private void validate(String name, Map&lt;String,Object&gt; arguments) {
+ 221          if (!&quot;schedule_commit&quot;.equals(name)) {
+ 222              if (!arguments.keySet().equals(Set.of(&quot;message&quot;)) || !(arguments.get(&quot;message&quot;) instanceof String message)</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="observability">已能脱稿讲解这一章</label></section><section class="chapter" id="evidence"><h2>测试证据怎样讲</h2><p class="chapter-lead">把回归通过、业务成功率和真实模型效果的统计口径讲具体。</p><div class="chapter-body">
+<div class="evidence-grid"><div><strong>23</strong><span>Java 测试通过<br>包含 MySQL 集成</span></div><div><strong>184</strong><span>Python 测试通过<br>另有 14 个子测试</span></div><div><strong>19</strong><span>双实例业务与故障场景通过</span></div><div><strong>0</strong><span>本次预约竞争的重复记录</span></div></div>
+<p>以上是 2026-12-09 已保存的验证快照。评测驱动启动两个独立 JVM，共享同一 MySQL，使用受控分类器覆盖异常输出和超时，然后检查 API 与数据库结果。Chromium 还验证了登录、可见方案、显式确认和创建成功。</p>
+<div class="table-wrap"><table><thead><tr><th>分组</th><th>用例数</th><th>通过率口径</th><th>本次 P95</th></tr></thead><tbody><tr><td>规则业务流程</td><td>16</td><td>16 个回归用例全部通过</td><td>7344.57 ms，包含实例重启</td></tr><tr><td>规则降级</td><td>2</td><td>超时与非法分类场景通过</td><td>2033.28 ms</td></tr><tr><td>分类器契约替身</td><td>1</td><td>受控返回满足接口契约</td><td>25.27 ms</td></tr><tr><td>真实模型</td><td>未执行</td><td>等待真实服务与配置</td><td>未测量</td></tr></tbody></table></div>
+<details><summary>展开查看 19 个场景及结果</summary><div id="scenario-table"></div></details>
+<h3>需要避免的指标误读</h3><ul><li>19/19 表示本次回归通过率。线上真实任务分布仍需要另建数据集和持续观测。</li><li>7344.57 ms 的 P95 使用用例完成时间，重启也在计时里。接口性能应在独立压测中定义并发、数据量、预热和统计窗口。</li><li>简历字段指标检查一个合成样本的 3 个技能与邮箱；说明一致性检查返回文本与入库文本相等。语义忠实度和泛化准确率需要额外样本。</li><li>审计记录中有预期失败，例如权限拒绝。预期拒绝被正确执行时，对应用例仍然通过。</li><li>多实例功能竞争测试覆盖正确性，当前结果尚不包含高并发容量、提交瞬间断电和第三方副作用的故障验证。</li></ul>
+<h3>复现入口</h3><p>阅读 scripts/agent_evaluation/run.py。它构建自己的分类器替身、启动双实例、创建唯一账号与业务样本、并发发送请求、重启进程，并核对 MySQL。结果保存在 docs/agent-evaluation-results.json。本页嵌入了该快照以供离线查看。</p>
+<details class="source"><summary>阅读代码 · scripts/agent_evaluation/run.py · L159</summary><pre><code> 159      def repeat_confirmation():
+ 160          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+ 161              results = list(pool.map(lambda i: confirm(proposal, i%2, candidateId=999999), range(16)))
+ 162          expect(all(result[&quot;code&quot;] == 200 for result in results),
+ 163                 &quot;confirmation failed: &quot; + str([(result[&quot;code&quot;], result.get(&quot;message&quot;)) for result in results]))
+ 164          ids = [result[&quot;data&quot;][&quot;payload&quot;][&quot;scheduleId&quot;] for result in results]
+ 165          expect(len(set(ids)) == 1, &quot;duplicate confirmation created records&quot;)
+ 166          expect(int(sql(f&quot;SELECT count(*) FROM interview_schedule WHERE candidate_id={candidate}&quot;)) == 1, &quot;duplicate DB rows&quot;)
+ 167      check(&quot;concurrent_confirmation_exactly_one&quot;, repeat_confirmation)
+ 168      def direct_idempotency():
+ 169          next_day = (date.today()+timedelta(days=6)).isoformat()
+ 170          payload = {&quot;candidateId&quot;:candidate,&quot;jobId&quot;:2,&quot;interviewerId&quot;:actor_id,&quot;roomId&quot;:room,
+ 171                     &quot;interviewDate&quot;:next_day,&quot;startTime&quot;:&quot;15:00&quot;,&quot;durationMinutes&quot;:60,&quot;idempotencyKey&quot;:run_id+&quot;-direct&quot;}
+ 172          first = call(0,&quot;/api/interview/schedule/create&quot;,payload)</code></pre></details><details class="source"><summary>阅读代码 · scripts/agent_evaluation/run.py · L207</summary><pre><code> 207      def overlap_race():
+ 208          global duplicate_count
+ 209          race_day = (date.today()+timedelta(days=5)).isoformat()
+ 210          def reserve(i):
+ 211              payload = {&quot;candidateId&quot;:candidate, &quot;jobId&quot;:2, &quot;interviewerId&quot;:actor_id, &quot;roomId&quot;:room,
+ 212                  &quot;interviewDate&quot;:race_day,&quot;startTime&quot;:&quot;10:00&quot; if i%2 else &quot;10:30&quot;,
+ 213                  &quot;durationMinutes&quot;:60,&quot;idempotencyKey&quot;:f&quot;{run_id}-race-{i}&quot;}
+ 214              path = &quot;/api/interview/schedule/create&quot;
+ 215              if i%3 == 0:
+ 216                  path = &quot;/api/interview/v2/schedule/manual&quot;
+ 217                  payload[&quot;endTime&quot;] = &quot;11:00&quot; if i%2 else &quot;11:30&quot;
+ 218              return call(i%2, path, payload)
+ 219          with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+ 220              results = list(pool.map(reserve, range(24)))
+ 221          count = int(sql(f&quot;SELECT count(*) FROM interview_schedule WHERE room_id={room} AND interview_date=&#x27;{race_day}&#x27; AND status=&#x27;SCHEDULED&#x27;&quot;))
+ 222          duplicate_count = max(0,count-1)
+ 223          expect(sum(result[&quot;code&quot;] == 200 for result in results) == 1 and count == 1, &quot;overlapping reservations committed&quot;)
+ 224      check(&quot;two_instances_mixed_entry_overlap&quot;, overlap_race)
+ 225      def wrong_job():
+ 226          result = call(0,&quot;/api/interview/schedule/create&quot;,{&quot;candidateId&quot;:candidate,&quot;jobId&quot;:1,&quot;interviewerId&quot;:actor_id,
+ 227              &quot;roomId&quot;:room,&quot;interviewDate&quot;:day,&quot;startTime&quot;:&quot;15:00&quot;,&quot;durationMinutes&quot;:60})
+ 228          expect(result[&quot;code&quot;] != 200,&quot;candidate/job mismatch accepted&quot;)
+ 229      check(&quot;resource_binding_validated&quot;,wrong_job)
+ 230      def auto_and_manual_race():
+ 231          auto_day = (date.today()+timedelta(days=8)).isoformat()</code></pre></details></div><label class="mastery"><input type="checkbox" data-chapter="evidence">已能脱稿讲解这一章</label></section><section class="chapter" id="review"><h2>下一轮完善与面试取舍</h2><p class="chapter-lead">针对当前实现提出有优先级的改进，并能说明为什么需要。</p><div class="chapter-body">
+<div class="table-wrap"><table><thead><tr><th>优先级</th><th>当前可观察的限制</th><th>可展开的改进</th></tr></thead><tbody><tr><td>权限一致性</td><td>工具会重读角色；普通接口部分依赖 token 中的角色，部分详情缺少归属检查</td><td>统一身份与资源授权策略，补充角色撤销和横向越权回归</td></tr><tr><td>传统事务</td><td>普通请假创建缺少独立事务；传统审批先读再写</td><td>事务覆盖业务单与流程单；以条件更新或行锁保护审批状态</td></tr><tr><td>长事务</td><td>上传和部分工具把远程服务调用置于数据库事务中</td><td>拆分准备与执行阶段，持久化任务状态；对外部副作用使用可靠事件机制</td></tr><tr><td>确认参数</td><td>排期冻结具体 DTO；部分组合工具保存 message 后再解析业务对象</td><td>统一冻结资源 ID、参数版本、对象版本及执行前置条件</td></tr><tr><td>并发计算</td><td>评分更新采用先查再插入或更新</td><td>原子 upsert、合理重查、版本控制与并发首次计算测试</td></tr><tr><td>预约吞吐</td><td>自动排期提前锁住完整搜索范围；缓冲值未逐记录保存</td><td>缩小资源候选集、优化查询与锁范围；记录每条预约的策略</td></tr><tr><td>可运维性</td><td>启动时执行建表和补列，审计写失败会影响业务请求</td><td>引入版本化迁移与更细的审计可用性策略</td></tr><tr><td>解析质量</td><td>启发式技能匹配与单样本回归，扫描件提取能力有限</td><td>岗位化评测集、证据定位、OCR、文件资源上限和重复上传去重</td></tr></tbody></table></div>
+<h3>如何回答“还有什么没做好”</h3><p>我会先补传统接口的资源级权限和事务边界，然后补审批并发控制。现有工具与排期已经覆盖了主要业务竞争场景，下一步需要用独立压测观察持锁时间和连接池占用，再决定如何缩小自动排期的锁范围。模型侧则补真实样本和单独的效果评估。</p><p>提出计划时明确当前实现、风险发生条件、拟采用的机制和验证方法。改进方案应能落到测试或指标上。</p>
+</div><label class="mastery"><input type="checkbox" data-chapter="review">已能脱稿讲解这一章</label></section><section class="chapter" id="practice"><h2>面试追问与自测</h2><p class="chapter-lead">先脱稿回答，再展开参考要点。可以按主题筛选，也可以随机练一道。</p><div class="chapter-body">
+<div class="practice-controls"><label>主题<select id="qa-topic"><option value="all">全部主题</option><option>架构与业务</option><option>Agent 执行</option><option>事务与并发</option><option>权限与数据</option><option>测试与取舍</option></select></label><button id="random-question">随机抽题</button><button id="show-all-answers" class="secondary">展开当前答案</button></div><p id="qa-status" class="muted" aria-live="polite"></p><div id="qa-list"></div>
+</div><label class="mastery"><input type="checkbox" data-chapter="practice">已能脱稿讲解这一章</label></section><section class="chapter" id="route"><h2>七天复习与代码阅读顺序</h2><p class="chapter-lead">每天完成一条可脱稿解释的链路，并配合定位核心函数。</p><div class="chapter-body">
+<div class="table-wrap"><table><thead><tr><th>安排</th><th>阅读与动手</th><th>验收方式</th></tr></thead><tbody><tr><td>第 1 天</td><td>总览、架构、数据模型；画岗位到排期的关系</td><td>3 分钟介绍项目，能定位 Controller / Service / Mapper</td></tr><tr><td>第 2 天</td><td>上传、解析、评分；用本页滑块计算边界分数</td><td>手算一个候选人总分，解释 59.99 / 60 / 80 的状态</td></tr><tr><td>第 3 天</td><td>登录、JWT、薪资与请假审批</td><td>解释客户端 userId 为什么需要覆盖，以及角色与资源权限的区别</td></tr><tr><td>第 4 天</td><td>工具注册、会话、确认和重放</td><td>从一次聊天画到 agent_approval，说明待确认与已执行重启的区别</td></tr><tr><td>第 5 天</td><td>资源日期锁、事务、自动排期</td><td>按时间顺序讲两个实例如何争抢会议室，手写区间重叠条件</td></tr><tr><td>第 6 天</td><td>追踪、故障与评测驱动</td><td>复现 19 场景或逐段读驱动，准确解释 P95 与模型指标的口径</td></tr><tr><td>第 7 天</td><td>随机追问与项目介绍</td><td>连续回答 10 题，每题说明代码入口、取舍、边界与验证</td></tr></tbody></table></div>
+<h3>优先阅读的文件</h3><ol><li>AgentController → AgentServiceImpl → ToolExecutor。</li><li>ReservationStore → InterviewScheduleServiceImpl → InterviewServiceImpl 的适配方法。</li><li>ResumeIngestionService → ResumeProfileServiceImpl → ResumeScoreServiceImpl。</li><li>ApiAuthenticationFilter → CurrentUser → JwtTokenService → SalaryServiceImpl。</li><li>LeaveServiceImpl → WorkflowServiceImpl → 对应 Controller。</li><li>ToolAudit → ExecutionSchema → agent-execution.sql → 评测驱动与结果文件。</li></ol>
+<h3>可用于简历的表述</h3><p>负责智能招聘平台业务后端，构建岗位、简历、评分、审批与面试排期接口。统一聊天工具执行边界，引入服务端会话、角色校验、版本绑定确认和幂等重放；基于 MySQL 资源日期行锁统一多入口预约，在两个共享数据库的独立实例下完成 19 个业务与故障场景验证，重复预约记录为 0。</p><p>讲述时结合自己的实际实现与复盘经历。测试数量是项目验证证据，个人贡献可以进一步说明你独立设计、实现和排查的具体部分。</p>
+</div><label class="mastery"><input type="checkbox" data-chapter="route">已能脱稿讲解这一章</label></section><footer class="footer"><p>依据当前工作区源码和已保存评测结果编写。代码片段为阅读快照，后续改动以仓库实际文件为准。页面支持离线阅读、搜索、练习与打印。</p></footer></article></main></div><script>
+'use strict';
+const $ = function(id){return document.getElementById(id)};
+const qaData = [{"topic": "架构与业务", "question": "用三分钟介绍这个项目，你怎么组织？", "answer": "先交代 HR 招聘链路和自己的后端职责，再说 Java、Python 与 MySQL 的分工。沿着登录、岗位、上传、解析评分、确认排期走一遍，最后选统一工具执行和多实例预约两个难点，说明机制与验证。", "follow": "准备一个你亲自定位的问题，例如面试官账号子串误匹配或聊天排期绕过领域服务。", "chapter": "overview"}, {"topic": "架构与业务", "question": "前端当前的聊天消息究竟由谁编排？", "answer": "前端调用 Java 的 /api/agent/chat。AgentServiceImpl 进行路由，ToolExecutor 约束工具执行，Java 服务处理业务写入。Python 另有 LangGraph 工作流，并提供结构化解析、解释、意图分类和制度查询接口。", "follow": "找到 frontend/src/agent_api.py 与 AgentController 对上请求路径。", "chapter": "architecture"}, {"topic": "架构与业务", "question": "为什么用 Java 和 Python 两种语言？", "answer": "Java 承载既有业务数据、权限和事务，Python 方便集成 Agent 与知识检索生态。HTTP 契约让两边可以独立迭代。代价是跨进程超时、协议兼容、追踪和部署成本，需要在客户端和服务端共同处理。", "follow": "举出解析接口的输入、输出和远程不可用时的路径。", "chapter": "architecture"}, {"topic": "架构与业务", "question": "当前系统是否已经引入异步任务队列？", "answer": "当前主要是同步 HTTP 和数据库事务。taskId 复用 conversationId，用来关联对话任务。已验证实例重启后读取数据库中的方案与结果。异步 Worker、任务抢占、租约和队列消费属于后续设计。", "follow": "若解析耗时增大，你会如何设计任务状态、轮询和幂等？", "chapter": "observability"}, {"topic": "架构与业务", "question": "简历上传后，后端究竟保存了什么？", "answer": "先保存候选人的岗位、文件名和原始文本，再保存结构化档案、评分、推荐说明。当前管线以文本提取和业务落库为核心，独立对象存储、文件生命周期和 OCR 需要另外核对或建设。", "follow": "从 ResumeUploadController 逐步走到 ingest。", "chapter": "intake"}, {"topic": "架构与业务", "question": "同一份简历重复处理会怎样？", "answer": "reprocess 按已有 candidateId 重建档案、评分和说明，延续该候选人身份。首次重复上传仍可能创建新候选人。档案与评分有唯一约束，但并发首次计算仍需处理插入竞争。", "follow": "讨论文件摘要、联系方式、岗位维度与人工合并的去重取舍。", "chapter": "data"}, {"topic": "架构与业务", "question": "评分权重为什么这样设置？", "answer": "当前权重是可解释的人工规则，技能 35%、项目 25%、经历和教育各 15%，另加证书奖项与扣分。可以解释各项贡献，权重的招聘有效性需要岗位样本校准。应明确这是当前规则设计。", "follow": "四个权重合计为何是 90%，什么输入会被扣分？", "chapter": "scoring"}, {"topic": "架构与业务", "question": "推荐说明如何与评分保持一致？", "answer": "Java 先计算并保存最终评分，再将档案与评分交给推荐说明流程。说明可以读取事实和分项结果。当前回归检查了返回说明与保存说明一致，事实忠实度仍需进一步做证据级验证。", "follow": "区分保存一致性、事实正确性和模型语义忠实度。", "chapter": "scoring"}, {"topic": "Agent 执行", "question": "模型选择工具后，后端怎样防止越权？", "answer": "控制器先绑定认证用户，执行器只接受注册工具，验证参数并从数据库重新读取当前角色。确认与返回缓存结果时也检查权限；排期服务继续校验资源和业务条件。模型给出的角色或工具名不能替代这些判断。", "follow": "员工把 userRole 改成 hr，执行器会在哪里拒绝？", "chapter": "tools"}, {"topic": "Agent 执行", "question": "为什么入口鉴权还不够？", "answer": "聊天接口允许不同角色进行不同业务操作，而工具会在接口内部执行。普通排期路径上的角色规则无法自动覆盖聊天内部的方法调用，因此工具边界必须独立校验。", "follow": "给出员工可问制度但无权安排面试的例子。", "chapter": "security"}, {"topic": "Agent 执行", "question": "工具 Schema 在项目里怎样使用？", "answer": "工具定义提供能力说明和字段约束。当前执行器另有显式验证方法，检查 message 和排期字段，领域服务再次检查数据库对象、关系与时间条件。后续可用通用 Schema 或 Bean Validation 减少规则重复。", "follow": "Schema 的类型正确为何仍不能证明候选人属于这个岗位？", "chapter": "tools"}, {"topic": "Agent 执行", "question": "为何面试问题生成也要求确认？", "answer": "当前路径可能触发档案解析、评分或推荐保存。根据真实副作用，它被注册为 WRITE 并要求确认。后续若把计算与持久化分开，可以为纯查询或纯生成路径设计不同工具。", "follow": "检查 ensureScore 调用了哪些会写数据库的方法。", "chapter": "tools"}, {"topic": "Agent 执行", "question": "用户确认的内容怎样与实际执行内容绑定？", "answer": "排期方案保存具体 DTO，参数序列化后的摘要作为 version。确认时校验归属、版本、状态、有效期和保存参数摘要，使用数据库里的参数执行。提交时额外加入由 approvalId 派生的幂等键。", "follow": "若用户确认时额外传入另一个会议室，代码使用哪份参数？", "chapter": "approval"}, {"topic": "Agent 执行", "question": "SHA-256 版本能解决哪些问题？", "answer": "它能检测当前保存参数与确认版本是否一致，帮助避免确认和执行内容漂移。数据库权限和数据完整性仍由其他机制保护。当前摘要依赖序列化输出，对跨版本或跨语言的语义等价参数，可进一步做规范化。", "follow": "哈希与带密钥的签名分别提供什么保证？", "chapter": "approval"}, {"topic": "Agent 执行", "question": "确认之后资源已经被别人占用怎么办？", "answer": "方案生成只准备参数。真正确认时，排期领域服务在资源锁保护下重新检查可用时间和冲突，可能拒绝该方案。可以提示重新生成或选择新时段，不能跳过业务检查。", "follow": "确认记录和预约数据为什么要同事务提交？", "chapter": "approval"}, {"topic": "Agent 执行", "question": "同一个确认被点击十六次会怎样？", "answer": "所有请求锁同一 agent_approval 行。一个请求执行后保存结果并标记 EXECUTED，后续读取保存结果。排期的 interview_request 也以 approvalId 为幂等键。两个实例并发确认场景已验证只创建一条。", "follow": "如果写入成功但响应丢失，客户端怎样重试？", "chapter": "approval"}, {"topic": "Agent 执行", "question": "模型超时或返回未知工具会怎样？", "answer": "分类器请求有 2 秒超时，返回意图还要通过白名单和置信度检查。失败后 Java 使用规则路由，最终依然经过注册工具与权限校验。回归中有受控超时和非法意图场景。", "follow": "规则降级也无法理解的问题应该怎样向用户追问？", "chapter": "tools"}, {"topic": "Agent 执行", "question": "为什么对话状态要保存在服务器？", "answer": "前端可以携带 conversationId 作为索引，但槽位与归属由数据库保存。服务端锁住对话行并检查 user_id，再合并本轮信息。这样可以跨实例续接，也能拒绝其他用户读取或修改对话。", "follow": "当前保存的是完整聊天记忆，还是排期槽位？", "chapter": "tools"}, {"topic": "事务与并发", "question": "为什么 ReentrantLock 不足以保护排期？", "answer": "它只协调同一 JVM 内持有同一锁对象的线程。多个应用实例各有自己的锁。当前所有预约路径共同锁 MySQL 中相同的资源日期主键，并在事务内检查及写入。", "follow": "如果还有另一个接口直接 insert，它会带来什么后果？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "资源日期表解决了什么难点？", "answer": "空闲资源没有排期记录，单纯锁已有预约可能没有稳定对象。资源日期表先建立确定主键，再使用 FOR UPDATE 串行化同一资源同一天的预约请求。", "follow": "INSERT IGNORE 与后续 FOR UPDATE 在并发时各起什么作用？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "为什么要统一获取资源锁的顺序？", "answer": "一个请求可能需要候选人、面试官、会议室多个锁。如果不同请求以相反顺序持锁，可能形成循环等待。当前用 TreeSet 给资源排序，再按日期递增锁定。仍要准备数据库死锁异常的处理策略。", "follow": "字符串顺序与数值顺序不同是否影响一致性？关键是所有入口使用同一种全序。", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "为什么采用 READ COMMITTED？", "answer": "在等待资源锁后，冲突查询需要看到前一个事务刚提交的预约。READ COMMITTED 每次一致性读建立较新的快照，配合稳定资源行锁保护业务判断。锁协议负责串行化同资源请求，隔离级别负责读取语义。", "follow": "若外层事务以另一隔离级别先启动，内层注解是否一定会改变它？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "区间重叠条件怎么推导？", "answer": "两个区间完全分离时，新的开始不早于旧的结束，或者新的结束不晚于旧的开始。取相反条件后，重叠为 newStart < oldEnd 且 newEnd > oldStart。项目还加入缓冲。", "follow": "用 10:00～11:00、10:30～11:30 和 11:00～12:00 手算。", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "唯一键为什么无法单独保证预约无冲突？", "answer": "开始时间唯一可以拒绝相同起点，但时间区间可能起点不同仍然重叠。应在稳定锁保护下检查范围关系。资源日期主键保证锁对象唯一，预约请求主键保证同请求的幂等。", "follow": "区分锁表主键、请求幂等键和业务预约记录。", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "幂等键为什么还需要参数摘要？", "answer": "如果同一键被用于不同资源或时段，直接返回旧结果会掩盖请求变化。当前先锁请求记录，再比较参数摘要；相同参数重放，不同参数拒绝。", "follow": "未传幂等键与传了相同幂等键的行为分别是什么？", "chapter": "approval"}, {"topic": "事务与并发", "question": "取消和完成同时到来会怎样？", "answer": "两者都要求状态仍为 SCHEDULED，通过条件 UPDATE 竞争。同一行的状态变更最多一个成功，另一个观察到受影响行数为零或状态已变化后返回冲突。回归中验证了这个竞争。", "follow": "为什么先 SELECT 再无条件 UPDATE 会出现覆盖？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "自动排期怎样选出结果？", "answer": "枚举可行日期、面试官、窗口、时槽与会议室，过滤约束，再根据日期、负载、偏好、碎片和午休惩罚打分，取最小值。它属于带启发式评分的约束搜索。", "follow": "午休是不可违反的硬约束，还是通过惩罚表达的偏好？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "自动排期未来会在哪里遇到吞吐瓶颈？", "answer": "搜索范围会放大枚举和冲突扫描成本。当前还提前锁住候选资源与日期全集，可能增加持锁时间和竞争。可先缩小候选集、优化查询，再考虑候选方案生成与最终短事务校验的分离。", "follow": "优化后如何保证最终预约仍然经过同一锁协议？", "chapter": "concurrency"}, {"topic": "事务与并发", "question": "一个 Java 事务能回滚远程模型调用吗？", "answer": "数据库事务能够回滚当前数据库内参与事务的写入。远程请求已产生的调用费用或第三方动作，需要另建幂等和补偿机制。未来涉及通知可以设计 Outbox，再由消费者处理可靠投递。", "follow": "如果邮件已发出而数据库回滚，业务上如何处理？", "chapter": "intake"}, {"topic": "事务与并发", "question": "当前重试策略有什么需要完善？", "answer": "写工具只尝试一次，通过幂等支持重放。读工具遇瞬时数据库异常最多两次，但当前重试发生在同一事务。若数据库已因死锁回滚该事务，应该识别错误并在新的完整事务中重试。", "follow": "为什么盲目重试写操作可能产生重复副作用？", "chapter": "observability"}, {"topic": "权限与数据", "question": "JWT 是如何验证的？", "answer": "验证格式和固定的 HS256 头，重新计算 HMAC 签名并做常量时间比较，然后校验必要声明和过期时间。登录密码用 BCrypt。当前是自定义 JWT 实现，生产密钥和轮换需要额外管理。", "follow": "JWT 的载荷采用什么编码？敏感内容是否适合放进去？", "chapter": "security"}, {"topic": "权限与数据", "question": "HR 被降为员工后，旧 token 会怎样？", "answer": "普通过滤器主要使用已签发 token 中的角色，因此存在旧声明继续生效的窗口。工具执行和缓存结果读取会从数据库重新检查角色。全系统可进一步使用短 token、tokenVersion 或集中撤销机制。", "follow": "为什么授权策略要在多个入口保持一致？", "chapter": "security"}, {"topic": "权限与数据", "question": "薪资权限如何做资源级判断？", "answer": "先查询操作人和目标用户，存在后判断本人、HR、管理员，或主管与直属下属的 manager_id 关系。角色准入确定能否进入动作，资源关系确定能够查看谁的数据。", "follow": "普通员工修改目标 userId 时，具体哪个判断会拒绝？", "chapter": "security"}, {"topic": "权限与数据", "question": "传统业务里还有哪些值得优先完善？", "answer": "普通请假创建缺少独立事务，申请与流程插入可能部分成功；传统审批的读状态和写状态还需要并发保护；部分详情和历史入口的资源归属校验也需要补齐。", "follow": "说明一个问题的触发条件、修改点和回归用例。", "chapter": "review"}, {"topic": "权限与数据", "question": "JSON 简历结构的优缺点是什么？", "answer": "便于接收变化的解析字段，保留原始结构和证据。代价是复杂过滤、字段级约束和跨记录统计更难。高频查询维度可以规范化或建立特定索引，其余事实结构继续保留。", "follow": "按技能、岗位和分数筛选大量候选人时怎样设计查询？", "chapter": "data"}, {"topic": "测试与取舍", "question": "traceId、taskId 和 toolCallId 怎样关联？", "answer": "traceId 是一轮请求，taskId 当前使用 conversationId 关联对话各轮和确认，toolCallId 对应一次工具尝试。审计再记录调用者、摘要、结果状态、失败与耗时。", "follow": "重放结果是否也应该有本次调用的审计标识？", "chapter": "observability"}, {"topic": "测试与取舍", "question": "为什么审计连接池单独设置？", "answer": "失败审计需要跨越业务回滚保留。高并发下，如果每个业务事务都占住主连接又等待额外主连接写审计，会造成池饥饿。独立有界池隔离这种连接竞争，但仍共享数据库可用性。", "follow": "如果审计数据库写入失败，业务采用什么策略更合适？", "chapter": "observability"}, {"topic": "测试与取舍", "question": "20 秒工具超时是否能立刻终止模型请求？", "answer": "当前工具期限在处理器返回后检查，超时会导致事务失败。运行中的网络请求依赖 HTTP 客户端的连接和读取超时，严格取消还需要协作式截止时间或任务取消设计。", "follow": "事务超时、HTTP 超时、线程中断三者有什么不同？", "chapter": "observability"}, {"topic": "测试与取舍", "question": "19/19、P95 和重复记录为零分别证明什么？", "answer": "19/19 是这次回归用例通过，P95 采用用例完成时间并包含重启，重复为零来自受控预约竞争的数据库核对。它们支持当前正确性结论；容量和真实业务成功率要另行压测与观测。", "follow": "先定义样本、并发、统计窗口，再解释指标。", "chapter": "evidence"}, {"topic": "测试与取舍", "question": "测试怎样证明跨实例而非单进程正确？", "answer": "驱动启动两个独立 JVM，监听不同端口，共用同一 MySQL。请求交替发给两个端口，包含多个预约入口，随后核对保存的预约数和返回结果。还停止并重启实例，再重放已保存方案。", "follow": "仅在一个单元测试里启动多个线程，覆盖了哪些边界？", "chapter": "evidence"}, {"topic": "测试与取舍", "question": "为什么真实模型与规则降级要分别统计？", "answer": "二者的能力、成本、耗时和失败原因不同。混合统计会掩盖模型失败或规则覆盖不足。当前报告分开规则、降级和分类器契约替身，真实模型标为未执行，且支持另设真实分类器入口。", "follow": "怎样设计一组有标准任务结果和拒绝条件的模型评测？", "chapter": "evidence"}, {"topic": "测试与取舍", "question": "如果面试官问最重要的工程改进，你怎么回答？", "answer": "我把聊天工具的可信执行边界集中到后端，避免角色和参数由客户端状态决定；随后把多套预约入口统一到同一事务与资源锁协议，用幂等结果支持重放。最后通过双实例和故障场景核对数据库结果。", "follow": "继续追问一个真实排查过程与尚未解决的限制。", "chapter": "overview"}];
+const report = {"runId": "c7972735de", "auditSummary": {"executions": 28, "failures": 2, "fallbackCount": 6, "observedFallbackRate": 0.21428571428571427, "tokenUsageAvailableCount": 0}, "checks": [{"name": "employee_schedule_denied", "mode": "rules", "passed": true, "durationMs": 160.91}, {"name": "missing_slots_followup", "mode": "rules", "passed": true, "durationMs": 42.06}, {"name": "unconfirmed_write_blocked", "mode": "rules", "passed": true, "durationMs": 230.79}, {"name": "wrong_version_denied", "mode": "rules", "passed": true, "durationMs": 21.81}, {"name": "foreign_approval_denied", "mode": "rules", "passed": true, "durationMs": 120.58}, {"name": "concurrent_confirmation_exactly_one", "mode": "rules", "passed": true, "durationMs": 582.52}, {"name": "direct_request_idempotency", "mode": "rules", "passed": true, "durationMs": 109.5}, {"name": "restart_replay_idempotent", "mode": "rules", "passed": true, "durationMs": 7344.57}, {"name": "server_conversation_ownership", "mode": "rules", "passed": true, "durationMs": 103.21}, {"name": "pending_approval_survives_restart", "mode": "rules", "passed": true, "durationMs": 6675.82}, {"name": "replayed_result_permission_rechecked", "mode": "rules", "passed": true, "durationMs": 350.14}, {"name": "two_instances_mixed_entry_overlap", "mode": "rules", "passed": true, "durationMs": 415.62}, {"name": "resource_binding_validated", "mode": "rules", "passed": true, "durationMs": 41.45}, {"name": "automatic_and_manual_share_locks", "mode": "rules", "passed": true, "durationMs": 436.12}, {"name": "cancel_finish_conditional_transition", "mode": "rules", "passed": true, "durationMs": 188.4}, {"name": "resume_extraction_and_saved_explanation", "mode": "rules", "passed": true, "durationMs": 501.98}, {"name": "classifier_timeout_fallback", "mode": "rules_fallback", "passed": true, "durationMs": 2033.28}, {"name": "unknown_model_tool_rejected", "mode": "rules_fallback", "passed": true, "durationMs": 21.76}, {"name": "classifier_contract_route", "mode": "classifier_contract_stub", "passed": true, "durationMs": 25.27}], "groups": {"classifier_contract_stub": {"executed": 1, "passed": 1, "taskSuccessRate": 1.0, "p95CompletionMs": 25.27}, "rules": {"executed": 16, "passed": 16, "taskSuccessRate": 1.0, "p95CompletionMs": 7344.57}, "rules_fallback": {"executed": 2, "passed": 2, "taskSuccessRate": 1.0, "p95CompletionMs": 2033.28}}, "duplicateRecords": 0, "resumeFieldAccuracy": 1.0, "savedExplanationConsistency": true, "fallbackScenarioSuccessRate": 1.0, "realModelEvaluation": "unrun"};
+const scenarioLabels = {"employee_schedule_denied": "员工伪造角色的排期请求被拒绝", "missing_slots_followup": "缺少槽位时继续追问", "unconfirmed_write_blocked": "生成方案期间未创建预约", "wrong_version_denied": "错误版本被拒绝", "foreign_approval_denied": "其他用户确认被拒绝", "concurrent_confirmation_exactly_one": "16 次并发确认创建同一预约", "direct_request_idempotency": "普通请求重放与参数变化检查", "restart_replay_idempotent": "已执行方案重启后重放", "server_conversation_ownership": "服务端会话归属与槽位保护", "pending_approval_survives_restart": "待确认方案在重启后继续执行", "replayed_result_permission_rechecked": "缓存结果读取时重查权限", "two_instances_mixed_entry_overlap": "24 次跨实例混合入口重叠竞争", "resource_binding_validated": "候选人与岗位绑定校验", "automatic_and_manual_share_locks": "16 次自动与手动预约共享锁", "cancel_finish_conditional_transition": "取消与完成竞争条件更新", "resume_extraction_and_saved_explanation": "简历字段与持久化说明一致性", "classifier_timeout_fallback": "分类超时触发规则降级", "unknown_model_tool_rejected": "非法意图未进入任意工具", "classifier_contract_route": "受控分类器契约路径"};
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+let progress = {};
+try {progress = JSON.parse(localStorage.getItem('smarthire-interview-progress-v1') || '{}') || {}} catch(error) {progress = {}}
+function updateProgress(){
+  let count = 0;
+  chapters.forEach(function(chapter){
+    const done = progress[chapter.id] === true;
+    chapter.querySelector('.mastery input').checked = done;
+    const marker = document.querySelector('[data-done="'+chapter.id+'"]');
+    if(marker) marker.textContent = done ? '✓' : '';
+    if(done) count++;
+  });
+  $('progress-label').textContent = '已掌握 '+count+' / '+chapters.length+' 章';
+  $('progress-fill').style.width = (count/chapters.length*100)+'%';
+}
+chapters.forEach(function(chapter){
+  chapter.querySelector('.mastery input').addEventListener('change',function(event){
+    progress[chapter.id]=event.target.checked;
+    try {localStorage.setItem('smarthire-interview-progress-v1',JSON.stringify(progress))} catch(error) {}
+    updateProgress();
+  });
+});
+updateProgress();
+$('menu-toggle').addEventListener('click',function(){
+  const open = $('sidebar').classList.toggle('mobile-open');
+  $('menu-toggle').setAttribute('aria-expanded',String(open));
+});
+function closeMenu(){ $('sidebar').classList.remove('mobile-open'); $('menu-toggle').setAttribute('aria-expanded','false') }
+$('menu-close').addEventListener('click',closeMenu);
+document.querySelectorAll('.sidebar nav a').forEach(function(link){link.addEventListener('click',closeMenu)});
+document.addEventListener('keydown',function(event){if(event.key==='Escape'){closeMenu();$('search-results').hidden=true}});
+const observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){if(entry.isIntersecting){
+    document.querySelectorAll('.sidebar nav a').forEach(function(link){
+      const active=link.getAttribute('href')==='#'+entry.target.id;
+      link.classList.toggle('active',active);
+      if(active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+    });
+  }});
+},{rootMargin:'-12% 0px -72% 0px',threshold:0});
+chapters.forEach(function(chapter){observer.observe(chapter)});
+
+const componentInfo = {
+ frontend:'Streamlit 负责页面、登录会话和接口返回适配。业务请求进入 Java 后端，聊天使用 /api/agent/chat，确认使用 /api/agent/approvals/{id}/confirm。',
+ java:'Java 负责认证、业务规则与事务。AgentServiceImpl 选择注册工具，ToolExecutor 检查权限、参数与确认，领域服务执行评分、排期、请假等动作。',
+ mysql:'MySQL 保存候选人、评分、排期、服务端对话、确认方案及结果。资源日期行锁和幂等请求行让多个 JVM 按同一规则竞争预约。',
+ python:'Python 通过 HTTP 暴露解析、解释、分类与制度问答接口，代码库还包含 LangGraph 工作流。远程不可用时，部分路径会使用 Java 本地解析或规则路由。',
+ rag:'RAG 从制度文件构建索引，按问题检索、重排并组织回答，附带文件和章节来源。可用时使用向量索引，外部配置不足时采用内存检索。'
+};
+document.querySelectorAll('[data-component]').forEach(function(button){button.addEventListener('click',function(){
+  $('component-detail').textContent=componentInfo[button.dataset.component];
+  document.querySelectorAll('[data-component]').forEach(function(item){item.setAttribute('aria-pressed',String(item===button))});
+})});
+function scoreUpdate(){
+  const ids=['skill','project','experience','education','bonus','deduction'];
+  const values=ids.map(function(id){const value=Number($(id).value); $(id+'-out').textContent=value; return value});
+  const raw=values[0]*.35+values[1]*.25+values[2]*.15+values[3]*.15+values[4]-values[5];
+  const total=Math.max(0,Math.min(100,raw));
+  $('score-total').textContent=total.toFixed(2);
+  $('score-status').textContent=total>=80?'RECOMMENDED · 推荐':total>=60?'PENDING_REVIEW · 待复核':'NOT_RECOMMENDED · 未推荐';
+  $('score-calculation').textContent=values[0]+' × 0.35 + '+values[1]+' × 0.25 + '+values[2]+' × 0.15 + '+values[3]+' × 0.15 + '+values[4]+' − '+values[5]+' = '+total.toFixed(2);
+}
+['skill','project','experience','education','bonus','deduction'].forEach(function(id){$(id).addEventListener('input',scoreUpdate)});
+scoreUpdate();
+
+let savedPlan=null, planVersion=0, appointmentCount=0;
+function planMessage(text){$('plan-result').textContent=text; $('plan-count').textContent=appointmentCount}
+$('plan-create').addEventListener('click',function(){
+  if($('demo-role').value!=='hr'){planMessage('拒绝执行。当前员工角色缺少排期权限。保存方案与创建预约都需要执行层检查。');return}
+  const name=$('demo-candidate').value.trim(),time=$('demo-time').value,room=$('demo-room').value.trim();
+  if(!name || !time || !room){planMessage('WAITING_FOR_INFO · 请补充候选人、时间和会议室。');return}
+  planVersion++;
+  savedPlan={name:name,time:time,room:room,version:String(planVersion),status:'PENDING',resultId:null};
+  $('plan-saved').hidden=false;
+  $('confirmation-controls').hidden=false;
+  $('demo-version').value=savedPlan.version;
+  $('demo-expired').checked=false;
+  $('plan-saved').textContent=['已保存方案 · 版本 '+savedPlan.version,'候选人　'+name,'开始时间　'+time,'时长　60 分钟','面试官　演示面试官','地点　'+room].join(String.fromCharCode(10));
+  planMessage('WAITING_FOR_APPROVAL · 已保存方案，等待确认。上方编辑字段的后续变化保留在页面输入中。');
+});
+function confirmPlan(){
+  if(!savedPlan){planMessage('请先生成一个方案。');return}
+  if($('demo-role').value!=='hr'){planMessage('拒绝执行。确认与读取缓存结果时都重新检查当前角色。');return}
+  if($('demo-version').value!==savedPlan.version){planMessage('拒绝执行。确认版本与保存版本不一致。');return}
+  if(savedPlan.status==='EXECUTED'){planMessage('REPLAYED · 返回同一预约 '+savedPlan.resultId+'。有效预约数保持不变。');return}
+  if($('demo-expired').checked){planMessage('拒绝执行。待确认方案已过期，请重新生成。');return}
+  savedPlan.status='EXECUTED'; appointmentCount++;savedPlan.resultId='DEMO-'+appointmentCount;
+  planMessage('SUCCESS · 已创建 '+savedPlan.resultId+'，使用保存方案中的 '+savedPlan.name+'、'+savedPlan.time+'、'+savedPlan.room+'。');
+}
+$('plan-confirm').addEventListener('click',confirmPlan);
+$('plan-replay').addEventListener('click',confirmPlan);
+$('plan-reset').addEventListener('click',function(){savedPlan=null;planVersion=0;appointmentCount=0;$('plan-saved').hidden=true;$('confirmation-controls').hidden=true;planMessage('演练已重置，可以重新选择角色。')});
+const raceSteps=[
+ ['持有资源日期锁','等待同一主键的行锁','A 已取得候选人、面试官和会议室日期锁，B 等待重叠资源锁。'],
+ ['检查现有预约，发现空闲','继续等待','A 在事务内检查时间区间。它检查之后仍持有资源锁。'],
+ ['写入预约，尚未提交','继续等待','预约写入和幂等结果仍在 A 的事务中，B 尚未进入检查阶段。'],
+ ['提交并释放锁','取得资源日期锁','A 提交后，B 才能持有相同资源的锁。'],
+ ['返回创建成功','读取刚提交的预约','READ COMMITTED 下，B 的后续查询可见 A 的预约。'],
+ ['已有一条有效预约','发现重叠并拒绝写入','最终保留一条重叠时段的有效预约。拒绝是期望的业务结果。']
+];
+let raceIndex=0;
+$('race-next').addEventListener('click',function(){
+  const step=raceSteps[raceIndex]; $('lane-a').textContent=step[0];$('lane-b').textContent=step[1];$('race-event').textContent=step[2];raceIndex++;
+  if(raceIndex===raceSteps.length){$('race-next').disabled=true;$('race-next').textContent='演示已完成'}
+});
+$('race-reset').addEventListener('click',function(){raceIndex=0;$('lane-a').textContent='准备申请会议室日期锁';$('lane-b').textContent='准备申请同一个锁';$('race-event').textContent='点击下一步，观察行锁如何保护检查与写入。';$('race-next').disabled=false;$('race-next').textContent='下一步'});
+function timeText(minutes){return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}
+function overlapUpdate(){
+ const start=Number($('overlap-start').value),end=start+60,buffer=Number($('overlap-buffer').value);
+ const conflict=start-buffer<660+buffer && end+buffer>600-buffer;
+ $('overlap-time').textContent=timeText(start)+'～'+timeText(end);
+ $('new-time-bar').style.left=((start-480)/360*100)+'%';$('new-time-bar').style.width=(60/360*100)+'%';
+ $('overlap-result').textContent=(conflict?'存在资源冲突。':'当前时间区间可衔接。')+' 新保护区间 '+timeText(start-buffer)+'～'+timeText(end+buffer)+'；旧保护区间 '+timeText(600-buffer)+'～'+timeText(660+buffer)+'。';
+ $('overlap-result').style.color=conflict?'#9e4d2c':'#20594b';
+}
+$('overlap-start').addEventListener('input',overlapUpdate);$('overlap-buffer').addEventListener('change',overlapUpdate);overlapUpdate();
+
+qaData.forEach(function(item,index){
+ const details=document.createElement('details'); details.className='qa-card';details.id='qa-'+index;details.dataset.topic=item.topic;
+ const summary=document.createElement('summary'),topic=document.createElement('span');topic.className='topic';topic.textContent=item.topic;summary.append(topic,document.createTextNode(item.question));
+ const answer=document.createElement('div');answer.className='answer';const p=document.createElement('p');p.textContent=item.answer;const follow=document.createElement('div');follow.className='follow';follow.textContent='继续追问　'+item.follow;
+ const link=document.createElement('a');link.className='chapter-link';link.href='#'+item.chapter;link.textContent='回到相关章节';answer.append(p,follow,link);details.append(summary,answer);$('qa-list').append(details);
+});
+function applyTopic(){
+ const topic=$('qa-topic').value;let visible=0;
+ document.querySelectorAll('.qa-card').forEach(function(card){card.hidden=topic!=='all' && card.dataset.topic!==topic;if(!card.hidden)visible++});
+ $('qa-status').textContent='当前 '+visible+' 道题。先回答，再展开参考要点。';$('show-all-answers').textContent='展开当前答案';
+}
+$('qa-topic').addEventListener('change',applyTopic);applyTopic();
+$('random-question').addEventListener('click',function(){
+ const topic=$('qa-topic').value;const candidates=Array.from(document.querySelectorAll('.qa-card')).filter(function(card){return topic==='all'||card.dataset.topic===topic});
+ if(!candidates.length)return;
+ const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+ document.querySelectorAll('.qa-card').forEach(function(card){card.hidden=card!==chosen;card.open=false});
+ $('qa-status').textContent='抽到一道题。尝试用 60～90 秒回答，再展开核对。切换主题可恢复列表。';
+ chosen.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('show-all-answers').addEventListener('click',function(){
+ const visible=Array.from(document.querySelectorAll('.qa-card')).filter(function(card){return !card.hidden});
+ const open=visible.some(function(card){return !card.open});visible.forEach(function(card){card.open=open});
+ $('show-all-answers').textContent=open?'收起当前答案':'展开当前答案';
+});
+const scenarioTable=document.createElement('table');const head=document.createElement('thead');const row=document.createElement('tr');
+['验证场景','结果','完成耗时'].forEach(function(text){const cell=document.createElement('th');cell.textContent=text;row.append(cell)});head.append(row);scenarioTable.append(head);
+const scenarioBody=document.createElement('tbody');report.checks.forEach(function(item){
+ const tr=document.createElement('tr');[scenarioLabels[item.name]||item.name,item.passed?'通过':'失败',item.durationMs+' ms'].forEach(function(text){const cell=document.createElement('td');cell.textContent=text;tr.append(cell)});scenarioBody.append(tr);
+});scenarioTable.append(scenarioBody);const wrap=document.createElement('div');wrap.className='table-wrap';wrap.append(scenarioTable);$('scenario-table').append(wrap);
+
+const searchIndex=[];
+chapters.forEach(function(chapter){searchIndex.push({title:chapter.querySelector('h2').textContent,id:chapter.id,text:chapter.textContent.replace(/\s+/g,' '),kind:'章节'})});
+qaData.forEach(function(item,index){searchIndex.push({title:item.question,id:'qa-'+index,text:item.question+' '+item.answer+' '+item.follow,kind:'面试追问'})});
+let found=[];
+function searchUpdate(){
+ const term=$('search').value.trim().toLowerCase();const panel=$('search-results');panel.replaceChildren();
+ if(!term){panel.hidden=true;found=[];return}
+ found=searchIndex.filter(function(item){return item.text.toLowerCase().includes(term)||item.title.toLowerCase().includes(term)}).slice(0,9);
+ panel.hidden=false;
+ if(!found.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='没有匹配内容，可尝试“确认”“行锁”“JWT”或类名。';panel.append(empty);return}
+ found.forEach(function(item){const button=document.createElement('button');button.type='button';button.textContent=item.title;const small=document.createElement('small');small.textContent=item.kind;button.append(small);button.addEventListener('click',function(){goToResult(item)});panel.append(button)});
+}
+function goToResult(item){
+ if(item.id.startsWith('qa-')){$('qa-topic').value='all';applyTopic();const target=$(item.id);target.open=true;target.hidden=false}
+ const target=$(item.id);if(target){target.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+item.id)}
+ $('search-results').hidden=true;
+}
+$('search').addEventListener('input',searchUpdate);
+$('search').addEventListener('focus',function(){if($('search').value.trim())searchUpdate()});
+$('search').addEventListener('keydown',function(event){if(event.key==='Enter'&&found.length){event.preventDefault();goToResult(found[0])}});
+document.addEventListener('click',function(event){if(!event.target.closest('.search-area'))$('search-results').hidden=true});
+let printDetails=[];
+window.addEventListener('beforeprint',function(){printDetails=Array.from(document.querySelectorAll('details')).map(function(item){return [item,item.open]});printDetails.forEach(function(pair){if(!pair[0].classList.contains('source'))pair[0].open=true})});
+window.addEventListener('afterprint',function(){printDetails.forEach(function(pair){pair[0].open=pair[1]})});
+$('print').addEventListener('click',function(){window.print()});
+if(location.hash.startsWith('#qa-')){const target=$(location.hash.slice(1));if(target){target.open=true;setTimeout(function(){target.scrollIntoView()},100)}}
+</script></body></html>

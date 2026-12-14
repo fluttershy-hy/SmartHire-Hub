@@ -56,10 +56,10 @@ public class ApiAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean hasRequiredRole(String path, AuthenticatedUser user) {
-        if (path.startsWith("/api/resume/") || path.startsWith("/api/candidate/") || path.startsWith("/api/recruit/")) {
+        if (path.startsWith("/api/resume/") || path.startsWith("/api/candidate/") || path.startsWith("/api/recruit/") || path.startsWith("/api/interview/")) {
             return user.hasAnyRole("hr", "admin");
         }
-        if (path.startsWith("/api/dashboard/") || path.startsWith("/api/interview/")
+        if (path.startsWith("/api/dashboard/")
                 || path.startsWith("/api/workflow/pending") || path.startsWith("/api/workflow/approve")) {
             return user.hasAnyRole("hr", "manager", "admin");
         }

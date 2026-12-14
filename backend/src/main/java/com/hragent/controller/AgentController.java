@@ -15,8 +15,10 @@ import java.util.Map;
 public class AgentController {
 
     private final AgentService agentService;
+    private final com.hragent.tools.ToolExecutor tools;
 
-    public AgentController(AgentService agentService) {
+    public AgentController(AgentService agentService, com.hragent.tools.ToolExecutor tools) {
+        this.tools = tools;
         this.agentService = agentService;
     }
 
@@ -27,5 +29,19 @@ public class AgentController {
         agentChatDTO.setUserRole(user.role());
         Map<String, Object> result = agentService.chat(agentChatDTO);
         return Result.success(result);
+    }
+
+    public record Confirmation(String version) {}
+
+    @PostMapping("/approvals/{id}/confirm")
+    public Result<Map<String,Object>> confirm(@PathVariable String id, @RequestBody Confirmation confirmation,
+                                              HttpServletRequest request) {
+        return Result.success(tools.confirm(CurrentUser.require(request).id(), id, confirmation.version()));
+    }
+
+    @GetMapping("/tools")
+    public Result<java.util.Collection<com.hragent.tools.ToolDefinition>> tools(HttpServletRequest request) {
+        CurrentUser.require(request);
+        return Result.success(tools.definitions());
     }
 }

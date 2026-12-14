@@ -7,6 +7,8 @@ import java.util.Map;
 
 @Data
 public class AgentChatDTO {
+    private String conversationId;
+
 
     private Long userId;
 

@@ -1,0 +1,23 @@
+{
+  "chapters": 18,
+  "questions": 72,
+  "interactivePanels": 6,
+  "sourceSnippets": 27,
+  "passed": true,
+  "checks": [
+    "static anchors, 72 questions, 27 exact source snapshots and saved report facts",
+    "current metadata, embedded scenario table and architecture",
+    "score, approval identity/version/expiry and replay",
+    "overlap and resource lock sequence",
+    "old Worker generation, duplicate publish and latest-input simulation",
+    "commit invalidation and stale cache fill simulation",
+    "new quiz topic filters, random answer and search",
+    "progress persistence after new chapters",
+    "offline interactions without external assets",
+    "mobile menu, new simulation, no horizontal overflow and print layout"
+  ],
+  "scriptErrors": [],
+  "scope": "documentation UI only; does not rerun Java, model or performance benchmarks",
+  "businessCodeBaseline": "c42f993",
+  "verificationNote": "checked page interactions and stored facts; did not rerun business/load suites"
+}
